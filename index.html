@@ -50,7 +50,9 @@ label.it{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:10px;pad
 .it input:focus-visible{outline:3px solid var(--red);outline-offset:2px}
 .it b{font-weight:600;display:block}.it em{font-style:normal;font-size:13px;color:var(--soft);display:block}
 .it .q{font-weight:700;text-align:right;white-space:nowrap}.it .q small{display:block;font-weight:500;font-size:13px;color:var(--soft)}
-.it.done b,.it.done .q{color:var(--soft);text-decoration:line-through}
+.it.ing{grid-template-columns:30px minmax(0,1fr)}
+.it .amt{display:block;color:var(--red);font-weight:700;font-size:15px}
+.it.done b,.it.done .q,.it.done .amt{color:var(--soft);text-decoration:line-through}
 .seg{display:inline-flex;background:var(--card);border-radius:999px;padding:4px;gap:2px}
 .seg button{border:0;background:none;color:var(--soft);font:700 14px Inter,sans-serif;padding:9px 14px;border-radius:999px;min-height:40px;cursor:pointer}
 .seg button[aria-pressed=true]{background:var(--bg);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
@@ -221,7 +223,7 @@ function recipes(){
    ${r.video?`<a class="vid" href="${esc(r.video)}" target="_blank" rel="noopener">▶ Watch the video</a>`:''}
    <div class="chips"><span>${r.kcal} kcal</span><span class="p">${r.p}g protein</span><span>${r.c}g carbs</span><span>${r.f}g fat</span></div>
    ${r.note?`<p class="note" style="background:var(--bg)">${esc(r.note)}</p>`:''}
-   <h3>Ingredients</h3><div>${r.ing.map((x,i)=>box(r.id+'i'+i,`<span><b>${esc(x[1])}</b></span><span class="q">${esc(x[0])}</span>`)).join('')}</div>
+   <h3>Ingredients</h3><div>${r.ing.map((x,i)=>box(r.id+'i'+i,`<span><b>${esc(x[1])}</b><span class="amt">${esc(x[0])}</span></span>`,'it ing')).join('')}</div>
    <h3>Steps</h3><ol class="steps">${r.steps.map((s,i)=>`<li><label><input type="checkbox" data-k="${r.id}s${i}"${ck[r.id+'s'+i]?' checked':''}><span>${esc(s)}</span></label></li>`).join('')}</ol></article>`).join('');
 }
 function macros(){
