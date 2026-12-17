@@ -124,7 +124,7 @@ const R=[
   note:'His recipe + 450 g more potato. Amounts he doesn\'t say were back-solved from his macros; times are mine. Using 93/7 beef + part-skim mozzarella (what CM has).',
   ing:[['1,200 g (2.6 lb) · ~40 baby potatoes (~30 g each)','baby potatoes'],['6 large (~300 g)','whole eggs'],['2 cups (~485 g)','liquid egg whites'],['907 g (2 lb)','93/7 ground beef'],
    ['2 tsp sage, 1 tsp thyme, 1 tsp fennel (crushed)','sausage seasoning'],['1 tsp garlic powder, 1 tsp smoked paprika, ½ tsp chili flakes','sausage seasoning'],['1½ tsp salt, 1 tsp pepper','sausage seasoning'],
-   ['150 g · 1 cup (~10 tomatoes)','cherry tomatoes, halved'],['113 g (4 oz) · 1 cup','shredded part-skim mozzarella, rinsed'],['30 g · ⅓ cup','grated parmesan'],['~3 stalks (~45 g)','green onions']],
+   ['150 g · 1 cup (~10 tomatoes)','cherry tomatoes, halved'],['113 g (4 oz) · 1 cup','shredded part-skim mozzarella, rinsed'],['30 g · ⅓ cup finely grated','Parmigiano Reggiano, grated'],['~3 stalks (~45 g)','green onions']],
   steps:['Boil the potatoes in salted water until fork-tender, 12–15 min. Drain.','Spray a deep 9×13, mash the potatoes flat into a crust. Spray, salt, pepper.',
    'Bake 425°F until golden and crisp, 25–30 min.','Brown the beef with the sausage seasoning.','Whisk eggs + whites, pour over the crust. Add the beef and tomatoes.',
    'Rinse the cheese in a strainer, squeeze dry, sprinkle on; thin layer of parm.','Bake uncovered at 375°F until the center is set (160°F), 25–35 min. Rest 10 min, green onions, cut 6.']},
@@ -132,7 +132,7 @@ const R=[
   note:'His recipe with 2.5 lb chicken (was 2) and the full Boursin block.',
   ing:[['227 g (8 oz) dry','pasta nests (Rummo egg nest fettuccine)'],['1,134 g (2.5 lb) · ~4 breasts','chicken breast, diced'],['150 g (5.2 oz) · 1 block','Boursin Garlic & Fine Herbs'],['340 g (12 oz) · ~25 tomatoes','cherry tomatoes, halved'],
    ['~150 g · 1 medium (baseball size)','red onion, diced'],['~15 g · 3 cloves','garlic, thinly sliced'],['~30 g · 1 big handful','fresh spinach'],['48 g · 3 tbsp','tomato paste'],['13 g · 1 tbsp','olive oil'],['600 ml · 2½ cups + a splash','chicken broth'],
-   ['50 g · ½ cup','grated parmesan'],['zest of 1 (~100 g lemon)','lemon'],['~10 g · a small handful of leaves','fresh basil'],
+   ['50 g · ½ cup finely grated','Parmigiano Reggiano, grated'],['zest of 1 (~100 g lemon)','lemon'],['~10 g · a small handful of leaves','fresh basil'],
    ['2 tsp oregano, 1 tsp basil, 1 tsp parsley','pasta seasoning'],['1 tsp garlic powder, ½ tsp chili flakes, ½ tsp salt, ½ tsp pepper','pasta seasoning'],
    ['2 tsp garlic powder, 2 tsp Italian seasoning, 1 tsp paprika, 1 tsp salt, ½ tsp pepper','chicken seasoning']],
   steps:['Oven 400°F. Boursin in the center of a 9×13; uncooked pasta nests around it.','Tomatoes, onion, garlic, spinach around the nests. Add tomato paste, seasoning, lemon zest, oil. Pour the broth over.',
@@ -164,7 +164,7 @@ const S=[
  ['Dairy & eggs','H-E-B Cage Free Large Eggs, 12 ct','1 dozen',2.86,'$2.86','Bake + Bread',''],
  ['Dairy & eggs','Bob Evans Liquid Egg Whites, 32 oz','1',5.87,'$5.87','Bake','Cheaper than the 16 oz'],
  ['Dairy & eggs','Boursin Garlic & Fine Herbs, 5.2 oz','1',5.98,'$5.98','Pasta','Cheese case'],
- ['Dairy & eggs','H-E-B Grated Parmesan, 6 oz','1',2.98,'$2.98','Bake + Pasta',''],
+ ['Dairy & eggs','La Traversetolese Parmigiano Reggiano wedge','1 wedge · need ~80 g (3 oz)',11.99,'$11.99','Bake + Pasta','Cheese counter; or have them cut ~4 oz. Grate it yourself'],
  ['Dairy & eggs','H-E-B Part-Skim Mozzarella, shredded','1 bag',2.98,'$2.98','Bake','No reduced-fat shreds listed'],
  ['Dairy & eggs','H-E-B 17g Protein Nonfat Plain Greek Yogurt','1 tub',4.88,'$4.88','Taco sauce',''],
  ['Dairy & eggs','Glenisk Fat Free Cottage Cheese, 11.3 oz','1',6.79,'$6.79','Bread',''],
@@ -184,7 +184,7 @@ const S=[
  ['Check at home','Foil, parchment, two 9×13 dishes, 9×5 loaf pan, ~17 containers + 2 oz sauce cups','',0,'','All','']
 ];
 // what each batch uses (dollars), for cost per meal
-const USE={taco:19.78+3.52+1.62+4.88+1.99+0.98, bake:17.98+1.91+5.87+11.96+2.0+2.98+1.49+0.69, pasta:19.0+5.98+4.79+3.99+1.26+3.14+2.68+0.99+1.35+2.48+0.92+1.49, bread:0.95+2.48+6.79+2.04+2.48+3.94+6.99+1.4+2.5};
+const USE={taco:19.78+3.52+1.62+4.88+1.99+0.98, bake:17.98+1.91+5.87+11.96+2.0+2.98+1.59+0.69, pasta:19.0+5.98+4.79+3.99+1.26+3.14+2.68+0.99+1.35+2.48+0.92+2.64, bread:0.95+2.48+6.79+2.04+2.48+3.94+6.99+1.4+2.5};
 const COOK=[['0:00','Potatoes on to boil. Oven 425°F. Dice sweet potatoes + onions.'],['0:10','Sweet potatoes in (25–30 min).'],
  ['0:20','Drain baby potatoes, mash into crust #1, in the oven (25–30 min).'],['0:25','Brown 2 lb beef with sausage seasoning; set aside. Same pan: taco beef + onions + seasoning.'],
  ['0:50','Crust out → eggs, beef, tomatoes, cheese, parm → back in at 375°F (25–35 min).'],['0:55','Assemble pasta dish #2 (Boursin, nests, veg, broth), foil, in at 400°F for 40 min. Cook the pasta chicken.'],
