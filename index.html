@@ -203,7 +203,7 @@ const avg=k=>Math.round(meals.reduce((a,r)=>a+r[k]*r.makes,0)/nMeals);
 
 $('#when').textContent=PLAN.when; $('#title').textContent=PLAN.title; document.title='Meal prep · '+PLAN.title;
 $('#stats').innerHTML=[[nMeals,'meals'],[avg('kcal'),'avg kcal'],[avg('p')+'g','avg protein'],['$'+Math.round(total),'to buy']].map(([b,s])=>`<div><b>${b}</b><span>${s}</span></div>`).join('');
-$('#foot').textContent=PLAN.priced+' Checkboxes save on this device.';
+
 
 const box=(id,inner,cls='it')=>`<label class="${cls}${ck[id]?' done':''}"><input type="checkbox" data-k="${id}"${ck[id]?' checked':''}>${inner}</label>`;
 
@@ -246,17 +246,45 @@ function cook(){
   $('#v-cook').innerHTML=`<div class="note">About 2½ hours: two 9×13 dishes + the loaf pan. Tap a step when it's done.</div><div class="cook">${COOK.map((c,i)=>box('c'+i,`<span class="t">${esc(c[0])}</span><span>${esc(c[1])}</span>`)).join('')}</div>`;
 }
 const draw=()=>{shop();recipes();macros();cost();cook()};
-document.addEventListener('change',e=>{const k=e.target.dataset&&e.target.dataset.k;if(!k)return;ck[k]=e.target.checked;save();
+document.addEventListener('change',e=>{const k=e.target.dataset&&e.target.dataset.k;if(!k)return;ck[k]=e.target.checked;save();window.MPSync&&MPSync.set({[k]:e.target.checked});
   const l=e.target.closest('label.it'); if(l)l.classList.toggle('done',e.target.checked); if(k[0]==='s'&&/^s\d/.test(k))shop();});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-sort]');if(b){sort=b.dataset.sort;shop();}
-  if(e.target.id==='clr'){S.forEach((s,i)=>delete ck['s'+i]);save();shop();}});
+  if(e.target.id==='clr'){const o={};S.forEach((s,i)=>{delete ck['s'+i];o['s'+i]=false});save();shop();window.MPSync&&MPSync.set(o);}});
 const VIEWS=['shop','recipes','macros','cost','cook'];
 function route(){const h=location.hash.slice(1); let v=VIEWS.includes(h)?h:(h.startsWith('r-')?'recipes':'shop');
   VIEWS.forEach(x=>$('#v-'+x).hidden=x!==v); document.querySelectorAll('nav a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+v)&&a.setAttribute('aria-current','page'));
   if(h.startsWith('r-')){const el=document.getElementById(h);if(el)el.scrollIntoView();} else window.scrollTo(0,0);}
 addEventListener('hashchange',route);
 draw();route();
+window.MPLocal=()=>ck; window.MPKey=PLAN.id;
+window.MPApply=remote=>{let ch=false;for(const k in remote){const v=!!remote[k];if(!!ck[k]!==v){ch=true;if(v)ck[k]=true;else delete ck[k];}}
+  if(!ch)return;save();const y=scrollY;draw();route();scrollTo(0,y);};
+window.MPSay=t=>{const f=$('#foot');f.textContent=PLAN.priced+' '+t;};
+MPSay('Checkboxes save on this device.');
 }
+</script>
+<script type="module">
+/* Sync checkmarks across Griffin's devices through Firestore (doc mealprep/<PLAN.id>, project aspen-trip-2026). */
+const CFG={apiKey:"AIzaSyDzDqs190VhsEhISvWAoRpf308jowhwU98",authDomain:"aspen-trip-2026.firebaseapp.com",projectId:"aspen-trip-2026",
+  storageBucket:"aspen-trip-2026.firebasestorage.app",messagingSenderId:"516453676855",appId:"1:516453676855:web:be1f56636ec65a8ef28cb2"};
+const V="https://www.gstatic.com/firebasejs/11.0.2/";
+const say=t=>window.MPSay&&window.MPSay(t);
+try{
+  const {initializeApp}=await import(V+"firebase-app.js");
+  const {getAuth,signInAnonymously}=await import(V+"firebase-auth.js");
+  const {getFirestore,doc,onSnapshot,setDoc}=await import(V+"firebase-firestore.js");
+  const app=initializeApp(CFG,"mealprep");
+  await signInAnonymously(getAuth(app));
+  const ref=doc(getFirestore(app),"mealprep",window.MPKey);
+  window.MPSync={set:o=>setDoc(ref,{checks:o},{merge:true}).catch(()=>say("Couldn't sync that check (saved on this device)."))};
+  let first=true;
+  onSnapshot(ref,snap=>{
+    const d=snap.data();
+    if(first&&!d){const l=window.MPLocal();if(Object.keys(l).length)setDoc(ref,{checks:l},{merge:true});}
+    else if(d&&d.checks)window.MPApply(d.checks);
+    first=false; say("Checkmarks sync across your devices.");
+  },()=>say("Sync is offline; checkmarks save on this device only."));
+}catch(e){say("Checkmarks save on this device only.");}
 </script>
 </body>
 </html>
