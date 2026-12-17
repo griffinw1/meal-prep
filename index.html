@@ -214,7 +214,7 @@ function shop(){
   $('#v-shop').innerHTML=`<div class="note">At <b>${esc(PLAN.store)}</b>. Product names are what the store's site lists, so you can match the label.</div>
   <div class="row"><div class="seg"><button data-sort="aisle" aria-pressed="${sort==='aisle'}">By aisle</button><button data-sort="recipe" aria-pressed="${sort==='recipe'}">By recipe</button></div>
   <div class="bar" style="flex:1;min-width:160px"><span>${done} of ${S.length}</span><div class="track"><i style="width:${done/S.length*100}%"></i></div></div></div>
-  ${Object.entries(groups).map(([g,L])=>`<div class="grp"><h2>${esc(g)}<small>${L.length}</small></h2>${L.map(([s,i])=>box('s'+i,`<span><b>${esc(s[1])}</b><em>${esc(s[5])}${s[6]?' · '+esc(s[6]):''}</em></span><span class="q">${esc(s[2])}${s[4]?`<small>${esc(s[4])}</small>`:''}</span>`)).join('')}</div>`).join('')}
+  ${Object.entries(groups).map(([g,L])=>`<div class="grp"><h2>${esc(g)}<small>${L.length}</small></h2>${L.map(([s,i])=>box('s'+i,`<span><b>${esc(s[1])}</b>${s[2]?`<span class="amt">${esc(s[2])}${s[4]?` <small style="color:var(--soft);font-weight:500">· ${esc(s[4])}</small>`:''}</span>`:''}<em>${esc(s[5])}${s[6]?' · '+esc(s[6]):''}</em></span>`,'it ing')).join('')}</div>`).join('')}
   <button class="btn" id="clr">Uncheck the shopping list</button>`;
 }
 function recipes(){
