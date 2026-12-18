@@ -183,22 +183,21 @@ footer a{color:var(--soft)}
    Try any combo without editing: add ?r=pasta*2,bread to the link. */
 const SPEC={
  id:'2026-12-17',
- name:'Egg bake, taco beef, Boursin pasta & pumpkin bread',
+ name:'Egg bake, Boursin pasta & pumpkin bread',
  when:'Dec 17, 2026', store:'Central Market, Lovers Lane', storeAddress:'5750 E Lovers Ln, Dallas',
  priced:'Prices from centralmarket.com on Dec 17, 2026.',
- recipes:[{ref:'taco',batches:1},{ref:'bake',batches:1},{ref:'pasta',batches:1},{ref:'bread',batches:1}],
+ recipes:[{ref:'bake',batches:1},{ref:'pasta',batches:1},{ref:'bread',batches:1}],
  cookNote:'2½ hours from the first pot of water to lids on.',
  // hand-written order for this exact set (leave out and the page lists each recipe's steps in turn)
  timeline:[
   {id:'t.boil',t:'0:00',text:'Baby potatoes into the boiling water. Oven to 425°F.'},
-  {id:'t.sweet',t:'0:10',text:'Sweet potatoes in the oven, 25–30 min.'},
   {id:'t.crust',t:'0:20',text:'Drain the potatoes, mash into the first 9×13, into the oven, 25–30 min.'},
-  {id:'t.beef',t:'0:25',text:'Brown 2 lb beef with sausage seasoning; set aside. Same pan: taco beef, onions, seasoning.'},
+  {id:'t.beef',t:'0:25',text:'Brown 2 lb beef with the sausage seasoning; set aside.'},
   {id:'t.bakeIn',t:'0:50',text:'Crust out. Eggs, beef, tomatoes, cheese, parmesan on; back in at 375°F, 25–35 min.'},
   {id:'t.pastaIn',t:'0:55',text:'Build the pasta dish, foil it, in at 400°F for 40 min. Cook the chicken.'},
-  {id:'t.sauce',t:'1:20',text:'Stir the chipotle sauce. Mix the bread batter.'},
+  {id:'t.sauce',t:'1:20',text:'Mix the bread batter.'},
   {id:'t.breadIn',t:'1:35',text:'Pasta out, stir in chicken and parmesan. Bread in at 350°F, about 50 min.'},
-  {id:'t.portion',t:'1:45',text:'Portion: 5 taco bowls, cut the bake into 6, 6 pasta. Cool with lids off 30 min.'},
+  {id:'t.portion',t:'1:45',text:'Portion: cut the bake into 6, 6 pasta. Cool with lids off 30 min.'},
   {id:'t.breadOut',t:'2:25',text:'Bread out, cool 15–20 min in the pan, cut 6.'},
   {id:'t.store',t:'End',text:'Fridge 3–4 days. Freeze what you won’t eat by then; the bake and pasta freeze best.'}
  ],
