@@ -5,115 +5,159 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Meal prep</title>
 <meta name="description" content="Current meal prep plan: shopping list, recipes, macros, cost and cook order.">
-<meta name="theme-color" content="#fbfaf7" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#15130f" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f5f0e6" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#171512" media="(prefers-color-scheme: dark)">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500;6..72,600&family=Inter:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,500;1,6..72,400;1,6..72,500&display=swap">
 <style>
-/* Meal prep board. Phone-first. The design is fixed; each new prep only changes the PLAN data block in the script.
-   Tokens: 2 accents (tomato, basil), 4 spacing steps, 1 radius, 4 type sizes on a 1.25 scale. Serif for titles, Inter for everything else. */
+/* Meal prep board. One person's kitchen tool: paper, ink, a red pen.
+   Two inks (pen red, herb green), four spacing steps, a 1.25 type scale.
+   Newsreader for anything you'd read aloud; the phone's own font for lists; mono for the receipt and the clock. */
 :root{color-scheme:light dark;
-  --bg:light-dark(#fbfaf7,#15130f); --ink:light-dark(#1d1a16,#f2eee7); --soft:light-dark(#6f675d,#a69d91);
-  --rule:light-dark(#e9e4dc,#2c2823); --tile:#f3efe8;
-  --tomato:light-dark(#b8361f,#f07a5f); --basil:light-dark(#2f6b45,#7cc596);
-  --s1:8px; --s2:16px; --s3:24px; --s4:40px; --r:14px;
+  --paper:light-dark(#f5f0e6,#171512); --card:light-dark(#fffcf5,#201d19); --ink:light-dark(#24201b,#ece5d8);
+  --soft:light-dark(#756c60,#a3998b); --rule:light-dark(#e3dccf,#2f2a24); --line:light-dark(#d6cebf,#3a342d);
+  --pen:light-dark(#b23a22,#ef7a5c); --herb:light-dark(#36694a,#86c29b);
+  --shadow:light-dark(rgba(60,40,15,.28),rgba(0,0,0,.55));
+  --s1:8px; --s2:16px; --s3:24px; --s4:40px;
   --t1:14px; --t2:17.5px; --t3:22px; --t4:27.5px;
-  --serif:"Newsreader",Georgia,serif; --sans:Inter,system-ui,-apple-system,sans-serif}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+  --serif:"Newsreader",Georgia,serif; --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace; --ease:cubic-bezier(.2,.7,.2,1)}
 *{box-sizing:border-box;min-width:0}
-html{scroll-padding-top:64px;-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:400 var(--t2)/1.45 var(--sans);overflow-x:clip;
+html{scroll-padding-top:64px;-webkit-text-size-adjust:100%;hanging-punctuation:first}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 var(--t2)/1.45 var(--sans);overflow-x:clip;
+  font-variant-numeric:tabular-nums;-webkit-tap-highlight-color:transparent;
   padding:0 max(var(--s2),env(safe-area-inset-right)) var(--s4) max(var(--s2),env(safe-area-inset-left))}
-.wrap{max-width:680px;margin:0 auto}
-h1,h2,h3{font-family:var(--serif);font-weight:500;margin:0;line-height:1.1;letter-spacing:-.01em}
-h1{font-size:var(--t4)}h2{font-size:var(--t3)}h3{font-size:var(--t2);font-family:var(--sans);font-weight:600;letter-spacing:0}
-p{margin:0}a{color:var(--tomato)}
+.wrap{max-width:660px;margin:0 auto}
+h1,h2,h3{font-family:var(--serif);font-weight:500;margin:0;line-height:1.12;letter-spacing:-.005em;text-wrap:balance}
+h1{font-size:var(--t4)}h2{font-size:var(--t3)}
+h3{font:600 12px/1 var(--sans);letter-spacing:.09em;text-transform:uppercase;color:var(--soft);margin-top:var(--s1)}
+p{margin:0;text-wrap:pretty}a{color:var(--pen);text-underline-offset:3px;text-decoration-thickness:1px}
 .soft{color:var(--soft)}.small{font-size:var(--t1)}
 button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
-:focus-visible{outline:2px solid var(--tomato);outline-offset:2px;border-radius:4px}
+:focus-visible{outline:2px solid var(--pen);outline-offset:3px;border-radius:2px}
 
-header{padding:calc(env(safe-area-inset-top) + var(--s4)) 0 var(--s2);display:grid;gap:var(--s1)}
-nav{position:sticky;top:0;z-index:5;background:var(--bg);display:flex;gap:var(--s3);overflow-x:auto;scrollbar-width:none;
-  padding-top:env(safe-area-inset-top);border-bottom:1px solid var(--rule);margin-bottom:var(--s3)}
+header{padding:calc(env(safe-area-inset-top) + var(--s4)) 0 var(--s3);display:grid;gap:10px}
+header .kicker{font:italic 400 var(--t2)/1.3 var(--serif);color:var(--soft)}
+header .sum{font-size:var(--t1);color:var(--soft);max-width:34em}
+header .sum b{color:var(--ink);font-weight:600}
+nav{position:sticky;top:0;z-index:5;background:var(--paper);display:flex;gap:22px;overflow-x:auto;scrollbar-width:none;
+  padding-top:env(safe-area-inset-top);border-bottom:1px solid var(--line);margin-bottom:var(--s3)}
 nav::-webkit-scrollbar{display:none}
-nav a{flex:none;text-decoration:none;color:var(--soft);font-weight:500;font-size:var(--t2);padding:var(--s2) 0 calc(var(--s2) - 2px);border-bottom:2px solid transparent}
-nav a[aria-current=page]{color:var(--ink);border-color:var(--ink)}
+nav a{flex:none;text-decoration:none;color:var(--soft);font:500 var(--t2) var(--serif);padding:14px 0 12px;border-bottom:2px solid transparent;margin-bottom:-1px}
+nav a[aria-current=page]{color:var(--ink);border-color:var(--pen)}
 section{display:grid;gap:var(--s3)}section[hidden]{display:none}
-.progress{height:2px;background:var(--rule);margin-top:calc(-1*var(--s3));margin-bottom:var(--s1)}
-.progress i{display:block;height:100%;background:var(--basil);width:0;transition:width .25s}
+.progress{height:2px;margin-top:calc(-1*var(--s3) - 1px);margin-bottom:calc(var(--s3) - 2px);position:relative;z-index:6}
+.progress i{display:block;height:100%;background:var(--herb);width:0;transition:width .4s var(--ease)}
 
-/* a thumbnail: same tile, same crop, for every ingredient */
-.ph{flex:none;width:52px;height:52px;border-radius:var(--r);background:var(--tile);overflow:hidden;display:grid;place-items:center}
-.ph img{width:100%;height:100%;object-fit:cover;display:block}
-.ph.sm{width:40px;height:40px;border-radius:10px}
-.ph b{font:500 var(--t2) var(--serif);color:#8a8174}
+/* ingredients: cut-outs sitting on the page, one light, one shadow */
+.ph{flex:none;width:52px;height:52px;display:grid;place-items:center}
+.ph img{max-width:100%;max-height:100%;object-fit:contain;display:block;filter:drop-shadow(0 3px 3px var(--shadow))}
+.ph.sm{width:40px;height:40px}
+.ph i{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;font:italic 500 21px/1 var(--serif);color:var(--soft);background:var(--card)}
 
-/* a checklist row */
-.row{display:flex;align-items:center;gap:var(--s2);padding:var(--s1) 0;min-height:64px}
+
+/* a checklist row: a box you tick and a red pen line through the name */
+.row{display:flex;align-items:center;gap:14px;padding:6px 0;min-height:62px}
 .row+.row,.row+.more+.row{border-top:1px solid var(--rule)}
-.tick{flex:none;width:26px;height:26px;border-radius:50%;border:1.5px solid var(--soft);display:grid;place-items:center}
-.row[aria-checked=true] .tick{background:var(--basil);border-color:var(--basil)}
-.row[aria-checked=true] .tick::after{content:"";width:6px;height:11px;border:solid var(--bg);border-width:0 2px 2px 0;transform:translateY(-1px) rotate(45deg)}
-.row[aria-checked=true] .txt b{color:var(--soft);text-decoration:line-through;text-decoration-thickness:1px}
-.row[aria-checked=true] .ph{opacity:.45}
-.hit{display:flex;align-items:center;gap:var(--s2);flex:1;text-align:left;min-height:48px}
-.txt{flex:1;display:grid}
-.txt b{font-weight:500}
-.txt span{font-size:var(--t1);color:var(--soft)}
-.info{flex:none;width:44px;height:44px;display:grid;place-items:center;color:var(--soft);font-size:var(--t3);line-height:1}
-.info[aria-expanded=true]{color:var(--ink)}
-.more{font-size:var(--t1);color:var(--soft);padding:0 0 var(--s2) calc(26px + 52px + 2*var(--s2))}
+.tick{flex:none;width:22px;height:22px;border:1.5px solid var(--line);border-radius:4px;background:var(--card);position:relative;transition:border-color .2s}
+.tick svg{position:absolute;inset:-5px -3px -3px -1px;width:28px;height:28px;overflow:visible}
+.tick path{fill:none;stroke:var(--pen);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:30;stroke-dashoffset:30;transition:stroke-dashoffset .28s var(--ease)}
+.row[aria-checked=true] .tick{border-color:var(--soft)}
+.row[aria-checked=true] .tick path{stroke-dashoffset:0}
+.hit{display:flex;align-items:center;gap:14px;flex:1;text-align:left;min-height:48px}
+.hit:active .tick{transform:scale(.92)}
+.txt{flex:1;display:grid;gap:1px}
+.txt b{font-weight:500;transition:color .32s}
+.nm{background:linear-gradient(var(--pen),var(--pen)) no-repeat 0 60%/0% 2px;transition:background-size .32s var(--ease);-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.txt>span{font-size:var(--t1);color:var(--soft)}
+.row[aria-checked=true] .txt b{color:var(--soft)}.row[aria-checked=true] .nm{background-size:100% 2px}
+.row[aria-checked=true] .ph{opacity:.4;transition:opacity .3s}
+.info{flex:none;width:40px;height:44px;display:grid;place-items:center;color:var(--soft)}
+.info::before,.info::after{content:"";grid-area:1/1;width:12px;height:1.5px;background:currentColor;transition:transform .25s var(--ease)}
+.info::after{transform:rotate(90deg)}
+.info[aria-expanded=true]{color:var(--ink)}.info[aria-expanded=true]::before{transform:rotate(45deg)}.info[aria-expanded=true]::after{transform:rotate(135deg)}
+.more{font-size:var(--t1);color:var(--soft);padding:0 0 14px calc(22px + 52px + 28px);display:grid;gap:3px}
 .more[hidden]{display:none}
-.more p+p{margin-top:4px}
-.aisle{display:flex;justify-content:space-between;align-items:baseline;margin-top:var(--s2)}
-.aisle h2 small{font:400 var(--t1) var(--sans);color:var(--soft)}
+.more em{font-style:normal;color:var(--ink)}
+.aisle{display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px solid var(--line);padding-bottom:6px}
+.aisle span{font:italic var(--t1) var(--serif);color:var(--soft)}
+.aisle.done h2{color:var(--soft)}
 
-/* recipes */
-.toc{display:flex;gap:var(--s2);overflow-x:auto;scrollbar-width:none;scroll-snap-type:x mandatory;scroll-padding-inline:var(--s2);margin:0 calc(-1*var(--s2));padding:0 var(--s2)}
+/* recipes: index cards */
+.toc{display:flex;gap:12px;overflow-x:auto;scrollbar-width:none;scroll-snap-type:x mandatory;scroll-padding-inline:var(--s2);margin:0 calc(-1*var(--s2));padding:4px var(--s2) 10px}
 .toc::-webkit-scrollbar{display:none}
-.toc a{flex:none;width:150px;scroll-snap-align:start;text-decoration:none;color:var(--ink);display:grid;gap:var(--s1);font-size:var(--t1);font-weight:500;line-height:1.3}
-.cover{aspect-ratio:4/3;border-radius:var(--r);background:var(--tile) center/cover;overflow:hidden;display:grid;grid-template-columns:repeat(3,1fr)}
-.cover img{width:100%;height:100%;object-fit:cover}
-article{display:grid;gap:var(--s2);padding-top:var(--s3);border-top:1px solid var(--rule)}
-article .hero{aspect-ratio:16/10;border-radius:var(--r)}
+.toc a{flex:none;width:156px;scroll-snap-align:start;text-decoration:none;color:var(--ink);background:var(--card);border:1px solid var(--rule);border-radius:3px;
+  padding:10px 12px 12px;display:grid;gap:6px;font:500 15px/1.25 var(--serif);box-shadow:0 1px 0 var(--rule),0 6px 14px -10px var(--shadow)}
+.toc a:active{transform:translateY(1px)}
+.still{display:flex;justify-content:center;align-items:flex-end;height:74px;gap:0}
+.still{gap:2px}.still img{height:100%;max-width:33%;object-fit:contain;filter:drop-shadow(0 4px 3px var(--shadow))}
+.still img:nth-child(2){height:84%;z-index:1}.still img:nth-child(3){height:92%}
+article{background:var(--card);border:1px solid var(--rule);border-radius:3px;padding:var(--s3) var(--s2) var(--s2);display:grid;gap:14px;
+  box-shadow:0 1px 0 var(--rule),0 14px 30px -22px var(--shadow);position:relative}
+article .still{height:150px;margin-bottom:4px}
+article header{padding:0;gap:6px;border-bottom:2px solid var(--pen);padding-bottom:12px}
+article h2{font-size:var(--t4)}
 .meta{font-size:var(--t1);color:var(--soft)}
-.watch{font-weight:500;text-decoration:none;font-size:var(--t1)}
+.macro{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:var(--t1);color:var(--soft)}
+.macro b{color:var(--ink);font-weight:600}
 .ol{counter-reset:s}
-.ol .row{align-items:flex-start;min-height:0;padding:var(--s2) 0}
-.ol .tick{counter-increment:s;font:600 var(--t1) var(--sans);color:var(--soft);margin-top:-1px}
+.ol .row{align-items:flex-start;min-height:0;padding:12px 0}
+.ol .tick{counter-increment:s;border:0;background:none;width:22px;font:500 var(--t2)/1.4 var(--serif);color:var(--soft);text-align:center}
 .ol .tick::before{content:counter(s)}
-.ol .row[aria-checked=true] .tick::before{content:none}
-.ol .row[aria-checked=true] .txt{color:var(--soft)}
-.ing .row{min-height:52px;padding:6px 0}
+.ol .row[aria-checked=true] .tick::before{opacity:.35}.ol .nm,.tl .nm{background:none}
+.ol .txt b{font-weight:400;line-height:1.5}
+.ing .row{min-height:50px;padding:5px 0}
+details{font-size:var(--t1)}
+details summary{cursor:pointer;color:var(--soft);list-style:none;font-style:italic;font-family:var(--serif);font-size:15px}
+details summary::-webkit-details-marker{display:none}
+details summary::after{content:" +"}details[open] summary::after{content:" –"}
+details p{margin-top:6px;color:var(--soft)}
+
+/* cook */
+.time{flex:none;width:58px;font:500 13px/1.6 var(--mono);color:var(--soft);padding-top:1px}
+.tl .row{align-items:flex-start;padding:12px 0}
+.tl .txt b{font-weight:400;line-height:1.5}
+.tl .hit,.ol .hit{align-items:flex-start}.tl .tick{margin-top:2px}
 
 /* numbers */
-.big{font:500 var(--t4)/1 var(--serif)}
+.big{font:500 30px/1 var(--serif)}
 .stat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--s2)}
-.stat div{display:grid;gap:4px}
+.stat div{display:grid;gap:6px}
 table{width:100%;border-collapse:collapse;font-size:var(--t1)}
-td,th{padding:var(--s1) 0;border-bottom:1px solid var(--rule);text-align:left;font-weight:400;vertical-align:top}
-th{color:var(--soft)}td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;padding-left:var(--s2)}
+td,th{padding:10px 0;border-bottom:1px solid var(--rule);text-align:left;font-weight:400;vertical-align:top}
+th{color:var(--soft);font-size:12px;letter-spacing:.06em;text-transform:uppercase}
+td.n,th.n{text-align:right;white-space:nowrap;padding-left:14px}
 tr:last-child td{border-bottom:0}
-details summary{cursor:pointer;font-weight:500;padding:var(--s1) 0;list-style:none}
-details summary::-webkit-details-marker{display:none}
-details summary::after{content:" +";color:var(--soft)}details[open] summary::after{content:" −"}
-.mac{display:grid;gap:4px}
-.bar{display:flex;height:6px;border-radius:3px;overflow:hidden;background:var(--rule)}
-.bar i:nth-child(1){background:var(--basil)}.bar i:nth-child(2){background:var(--soft);opacity:.5}.bar i:nth-child(3){background:var(--tomato)}
-.time{flex:none;width:52px;font-size:var(--t1);color:var(--soft);font-variant-numeric:tabular-nums;padding-top:2px}
-footer{margin-top:var(--s4);font-size:var(--t1);color:var(--soft);display:grid;gap:var(--s1)}
+.bar{display:flex;height:5px;margin-top:8px;gap:2px}
+.bar i{border-radius:1px}.bar i:nth-child(1){background:var(--herb)}.bar i:nth-child(2){background:var(--line)}.bar i:nth-child(3){background:var(--pen)}
+.key{font-size:var(--t1);color:var(--soft)}.key b{font-weight:500}.key .p{color:var(--herb)}.key .f{color:var(--pen)}
+
+/* the receipt */
+.receipt{justify-self:center;width:min(100%,360px);background:var(--card);font:13px/1.6 var(--mono);color:var(--ink);padding:22px 20px 30px;
+  box-shadow:0 10px 24px -16px var(--shadow);--z:8px;
+  -webkit-mask:linear-gradient(#000 0 0) top/100% calc(100% - var(--z)) no-repeat,conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) bottom/calc(2*var(--z)) var(--z) repeat-x;
+  mask:linear-gradient(#000 0 0) top/100% calc(100% - var(--z)) no-repeat,conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) bottom/calc(2*var(--z)) var(--z) repeat-x}
+.receipt .c{text-align:center;text-transform:uppercase;letter-spacing:.08em}
+.receipt .l{display:flex;gap:6px}.receipt .l span:first-child{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.receipt .l::before{content:"";order:1;flex:1;border-bottom:1px dotted var(--line);margin-bottom:5px}
+.receipt .l span:last-child{order:2}
+.receipt hr{border:0;border-top:1px dashed var(--line);margin:10px 0}
+.receipt .t{font-weight:700}
+
+footer{margin-top:var(--s4);font-size:var(--t1);color:var(--soft);display:grid;gap:6px;border-top:1px solid var(--line);padding-top:var(--s2)}
 footer a{color:var(--soft)}
-@media (min-width:760px){body{padding-left:var(--s4);padding-right:var(--s4)}.toc{margin:0;padding:0}}
+.reset{color:var(--pen);font-size:var(--t1);justify-self:start}
+@media (min-width:760px){body{padding-left:var(--s4);padding-right:var(--s4)}.toc{margin:0;padding:4px 0 10px}article{padding:var(--s4) var(--s4) var(--s3)}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
 <div class="wrap">
 <header>
-  <p class="small soft" id="when"></p>
+  <p class="kicker" id="when"></p>
   <h1 id="title"></h1>
-  <p class="soft" id="sum"></p>
+  <p class="sum" id="sum"></p>
 </header>
 <nav aria-label="Sections">
   <a href="#shop">Shop</a><a href="#recipes">Recipes</a><a href="#cook">Cook</a><a href="#macros">Macros</a><a href="#cost">Cost</a>
@@ -143,7 +187,7 @@ const SPEC={
  when:'Dec 17, 2026', store:'Central Market, Lovers Lane', storeAddress:'5750 E Lovers Ln, Dallas',
  priced:'Prices from centralmarket.com on Dec 17, 2026.',
  recipes:[{ref:'taco',batches:1},{ref:'bake',batches:1},{ref:'pasta',batches:1},{ref:'bread',batches:1}],
- cookNote:'About 2½ hours, two 9×13s and a loaf pan.',
+ cookNote:'2½ hours from the first pot of water to lids on.',
  // hand-written order for this exact set (leave out and the page lists each recipe's steps in turn)
  timeline:[
   {id:'t.boil',t:'0:00',text:'Baby potatoes into the boiling water. Oven to 425°F.'},
@@ -189,71 +233,83 @@ const money=n=>'$'+n.toFixed(2);
 const meals=PLAN.recipes.filter(r=>!r.snack), nMeals=meals.reduce((a,r)=>a+r.recipeYield.n,0);
 const avg=k=>Math.round(meals.reduce((a,r)=>a+r.nutrition[k]*r.recipeYield.n,0)/nMeals);
 const buy=PLAN.shop.filter(s=>s.cost&&!s.optional), total=buy.reduce((a,s)=>a+s.cost,0), opt=PLAN.shop.filter(s=>s.optional).reduce((a,s)=>a+s.cost,0);
-const IMG=k=>k?`<span class="ph"><img src="img/${esc(k)}.webp" alt="" loading="lazy" decoding="async" width="52" height="52" onerror="this.remove()"></span>`:`<span class="ph" aria-hidden="true"></span>`;
-const IMGs=k=>k?`<span class="ph sm"><img src="img/${esc(k)}.webp" alt="" loading="lazy" decoding="async" width="40" height="40" onerror="this.remove()"></span>`:`<span class="ph sm" aria-hidden="true"></span>`;
+const IMG=(k,name)=>k?`<span class="ph"><img src="img/${esc(k)}.webp" alt="" loading="lazy" decoding="async" width="52" height="52" onerror="this.style.display='none'"></span>`:`<span class="ph" aria-hidden="true"><i>${esc((name||'').replace(/^(Fresh|Baby|Liquid|Chicken|Vanilla|Large) /,'')[0]||'').toUpperCase()}</i></span>`;
+const IMGs=k=>k?`<span class="ph sm"><img src="img/${esc(k)}.webp" alt="" loading="lazy" decoding="async" width="40" height="40" onerror="this.style.display='none'"></span>`:`<span class="ph sm"></span>`;
+const TICK=`<span class="tick" aria-hidden="true"><svg viewBox="0 0 28 28"><path d="M6 15.5l5 5.2L23.5 6"/></svg></span>`;
+const NUM=`<span class="tick" aria-hidden="true"></span>`;
+const names=a=>a.length>1?a.slice(0,-1).join(', ')+' and '+a[a.length-1]:a[0]||'';
+const day=new Date(PLAN.id+'T12:00');
 
-$('#when').textContent=`${PLAN.when} · ${PLAN.store}`; $('#title').textContent=PLAN.name; document.title='Meal prep · '+PLAN.name;
-$('#sum').textContent=`${nMeals} meals, about ${avg('calories')} kcal and ${avg('proteinContent')} g protein each · about $${Math.round(total)}`;
+$('#when').textContent=TRY?'Trying a combo':`${isNaN(day)?PLAN.when:day.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'})}, ${PLAN.store}`;
+$('#title').textContent=PLAN.name; document.title=PLAN.name+' · meal prep';
+$('#sum').innerHTML=`<b>${nMeals} meals</b> around ${Math.round(avg('calories')/10)*10} calories and ${avg('proteinContent')} g of protein each${PLAN.recipes.some(r=>r.snack)?', plus a snack':''}. <b>$${Math.round(total)}</b> at the register.`;
 
-/* one checklist row; extra = text shown on tap (progressive disclosure) */
-const row=(id,lead,title,sub,extra)=>`<div class="row" role="group" aria-checked="${!!ck[id]}" data-row="${esc(id)}">
-  <button class="hit" data-k="${esc(id)}" aria-pressed="${!!ck[id]}"><span class="tick" aria-hidden="true"></span>${lead}<span class="txt"><b>${esc(title)}</b>${sub?`<span>${esc(sub)}</span>`:''}</span></button>
-  ${extra?`<button class="info" data-more="${esc(id)}" aria-expanded="false" aria-label="Details">⌄</button>`:''}</div>${extra?`<div class="more" id="m-${esc(id)}" hidden>${extra}</div>`:''}`;
+/* one checklist row; extra = what shows when you open it */
+const row=(id,lead,title,sub,extra,tick=TICK)=>`<div class="row" role="group" aria-checked="${!!ck[id]}" data-row="${esc(id)}">
+  <button class="hit" data-k="${esc(id)}" aria-pressed="${!!ck[id]}">${tick}${lead}<span class="txt"><b><span class="nm">${esc(title)}</span></b>${sub?`<span>${esc(sub)}</span>`:''}</span></button>
+  ${extra?`<button class="info" data-more="${esc(id)}" aria-expanded="false" aria-label="More about ${esc(title)}"></button>`:''}</div>${extra?`<div class="more" id="m-${esc(id)}" hidden>${extra}</div>`:''}`;
 
 function progress(){const ids=PLAN.shop.map(s=>s.id), d=ids.filter(i=>ck[i]).length;
   $('#prog i').style.width=(location.hash.slice(1)||'shop')==='shop'?d/ids.length*100+'%':'0';}
+const forWhat=s=>s.for?`For the ${names(s.for.toLowerCase().split(', '))}.`:'';
 function shop(){
   const A=[...new Set(PLAN.shop.map(s=>s.aisle))];
-  $('#v-shop').innerHTML=A.map(a=>{const L=PLAN.shop.filter(s=>s.aisle===a), left=L.filter(s=>!ck[s.id]).length;
-    return `<div><div class="aisle"><h2>${esc(a)}</h2><span class="small soft">${left?left+' left':'done'}</span></div>
-    ${L.map(s=>row(s.id,a==='Check at home'?'':IMG(s.img),s.name,s.amount,
-      [s.label&&`<p>Label: ${esc(s.label)}</p>`,s.price&&`<p>${esc(s.price)} · for ${esc(s.for)}</p>`,s.note&&`<p>${esc(s.note)}</p>`,s.optional&&`<p>${esc(s.optional)}</p>`].filter(Boolean).join(''))).join('')}</div>`}).join('')
-    +`<p class="small soft">${esc(PLAN.store)} · ${esc(PLAN.storeAddress)} &nbsp;·&nbsp; <button class="small" id="clr" style="color:var(--tomato)">Uncheck the list</button></p>`;
+  $('#v-shop').innerHTML=A.map(a=>{const L=PLAN.shop.filter(s=>s.aisle===a), left=L.filter(s=>!ck[s.id]).length, home=a==='Check at home';
+    return `<div><div class="aisle${left?'':' done'}"><h2>${esc(a)}</h2><span>${left?(home?left+' to check':left+' to get'):'all set'}</span></div>
+    ${L.map(s=>row(s.id,home?'':IMG(s.img,s.name),s.name,s.amount,
+      [s.label&&`<p>Look for <em>${esc(s.label)}</em>.</p>`,s.price&&`<p>${esc(s.price)}. ${esc(forWhat(s))}</p>`,s.note&&`<p>${esc(s.note)}</p>`,s.optional&&`<p>${esc(s.optional)}</p>`].filter(Boolean).join(''))).join('')}</div>`}).join('')
+    +`<p class="small soft">${esc(PLAN.store)}, ${esc(PLAN.storeAddress)}.</p><button class="reset" id="clr">Start the list over</button>`;
   progress();
 }
-const cover=r=>r.video?`<span class="cover" style="background-image:url('https://i.ytimg.com/vi/${esc(r.video.split('/').pop())}/hqdefault.jpg')"></span>`
-  :`<span class="cover">${(r.cover||[]).map(k=>`<img src="img/${esc(k)}.webp" alt="" loading="lazy">`).join('')}</span>`;
+const still=(r,n=3)=>{const k=[...new Set([...(r.cover||[]),...r.recipeIngredient.map(i=>i.img).filter(Boolean)])].slice(0,n);
+  return `<span class="still" aria-hidden="true">${k.map(x=>`<img src="img/${esc(x)}.webp" alt="" loading="lazy">`).join('')}</span>`};
+const who=r=>r.author==='Your recipe'?'Yours':`${r.author}’s`;
 function recipes(){
-  $('#v-recipes').innerHTML=`<div class="toc">${PLAN.recipes.map(r=>`<a href="#r-${r.id}">${cover(r)}${esc(r.name)}</a>`).join('')}</div>`
-  +PLAN.recipes.map(r=>{const n=r.nutrition;return `<article id="r-${r.id}">
-    ${cover(r).replace('class="cover"','class="cover hero"')}
-    <div><h2>${esc(r.name)}</h2><p class="meta" style="margin-top:4px">${esc(r.author)} · makes ${r.recipeYield.n} ${esc(r.recipeYield.unit)}${r.snack?' · snack':''}</p></div>
-    <p class="meta">${n.calories} kcal · ${n.proteinContent} g protein · ${n.carbohydrateContent} g carbs · ${n.fatContent} g fat, per ${esc(r.recipeYield.unit.replace(/s$/,''))}</p>
-    ${r.video?`<a class="watch" href="${esc(r.video)}" target="_blank" rel="noopener">Watch the video ↗</a>`:''}
-    ${r.note?`<details><summary class="small">Changes from the original</summary><p class="small soft">${esc(r.note)}</p></details>`:''}
-    <h3>Ingredients</h3><div class="ing">${r.recipeIngredient.map(i=>row(i.id,IMGs(i.img),i.item,i.amount)).join('')}</div>
-    <h3>Method</h3><div class="ol">${r.recipeInstructions.map(s=>row(s.id,'',s.text,'')).join('')}</div></article>`}).join('');
+  $('#v-recipes').innerHTML=`<div class="toc">${PLAN.recipes.map(r=>`<a href="#r-${r.id}">${still(r)}${esc(r.name)}</a>`).join('')}</div>`
+  +PLAN.recipes.map(r=>{const n=r.nutrition, u=r.recipeYield.unit.replace(/s$/,'');return `<article id="r-${r.id}">
+    ${still(r,4)}
+    <header><p class="meta">${esc(who(r))}${r.snack?', a snack':''}. Makes ${r.recipeYield.n} ${esc(r.recipeYield.unit)}.</p><h2>${esc(r.name)}</h2>
+    <p class="macro"><span><b>${n.calories}</b> cal</span><span><b>${n.proteinContent} g</b> protein</span><span>${n.carbohydrateContent} g carbs</span><span>${n.fatContent} g fat</span><span>a ${esc(u)}</span></p></header>
+    ${r.video?`<a href="${esc(r.video)}" target="_blank" rel="noopener" class="small">Watch ${esc(r.author.split(' ')[0])} make it ↗</a>`:''}
+    ${r.note?`<details><summary>What I changed</summary><p>${esc(r.note)}</p></details>`:''}
+    <h3>You need</h3><div class="ing">${r.recipeIngredient.map(i=>row(i.id,IMGs(i.img),i.item,i.amount)).join('')}</div>
+    <h3>Then</h3><div class="ol">${r.recipeInstructions.map(s=>row(s.id,'',s.text,'','',NUM)).join('')}</div></article>`}).join('');
 }
 function cook(){
-  $('#v-cook').innerHTML=`<div><h2>Mise en place</h2><p class="small soft" style="margin-top:4px">Do all of this before the oven goes on.</p></div>`
+  $('#v-cook').innerHTML=`<div><h2>Before the oven</h2><p class="small soft" style="margin-top:4px">Chop, measure, set out. All of it, then the clock starts.</p></div>`
   +PLAN.prep.map(g=>`<div><h3>${esc(g.group)}</h3>${g.items.map(i=>row(i.id,i.img?IMGs(i.img):'',i.text,i.amount)).join('')}</div>`).join('')
-  +`<div><h2>The cook</h2>${PLAN.cookNote?`<p class="small soft" style="margin-top:4px">${esc(PLAN.cookNote)}</p>`:''}</div>
-   <div>${PLAN.timeline.map(t=>row(t.id,`<span class="time">${esc(t.t)}</span>`,t.text,'')).join('')}</div>`;
+  +`<div><h2>On the clock</h2>${PLAN.cookNote?`<p class="small soft" style="margin-top:4px">${esc(PLAN.cookNote)}</p>`:''}</div>
+   <div class="tl">${PLAN.timeline.map(t=>row(t.id,`<span class="time">${esc(t.t)}</span>`,t.text,'')).join('')}</div>`;
 }
 function macros(){
   const m=r=>{const n=r.nutrition,p=n.proteinContent*4,c=n.carbohydrateContent*4,f=n.fatContent*9,t=p+c+f;
-    return `<tr><td>${esc(r.name)}<div class="bar" style="margin-top:6px" aria-label="Calories: ${Math.round(p/t*100)}% protein, ${Math.round(c/t*100)}% carbs, ${Math.round(f/t*100)}% fat"><i style="width:${p/t*100}%"></i><i style="width:${c/t*100}%"></i><i style="width:${f/t*100}%"></i></div></td>
+    return `<tr><td>${esc(r.name)}${r.snack?' <span class="soft">(snack)</span>':''}<div class="bar" role="img" aria-label="${Math.round(p/t*100)}% of calories from protein, ${Math.round(c/t*100)}% carbs, ${Math.round(f/t*100)}% fat"><i style="width:${p/t*100}%"></i><i style="width:${c/t*100}%"></i><i style="width:${f/t*100}%"></i></div></td>
     <td class="n">${n.calories}</td><td class="n"><b style="font-weight:600">${n.proteinContent}</b></td><td class="n">${n.carbohydrateContent}</td><td class="n">${n.fatContent}</td></tr>`};
-  $('#v-macros').innerHTML=`<div class="stat"><div><span class="big">${avg('calories')}</span><span class="small soft">kcal per meal</span></div><div><span class="big">${avg('proteinContent')} g</span><span class="small soft">protein per meal</span></div><div><span class="big">${nMeals}</span><span class="small soft">meals</span></div></div>
-   <table><thead><tr><th>Per serving</th><th class="n">kcal</th><th class="n">P</th><th class="n">C</th><th class="n">F</th></tr></thead><tbody>${PLAN.recipes.map(m).join('')}</tbody></table>
-   <p class="small soft">Bars show where the calories come from: protein, carbs, fat.</p>`;
+  $('#v-macros').innerHTML=`<div class="stat"><div><span class="big">${avg('calories')}</span><span class="small soft">calories a meal</span></div><div><span class="big">${avg('proteinContent')} g</span><span class="small soft">protein a meal</span></div><div><span class="big">${nMeals}</span><span class="small soft">meals</span></div></div>
+   <table><thead><tr><th>A serving</th><th class="n">Cal</th><th class="n">P</th><th class="n">C</th><th class="n">F</th></tr></thead><tbody>${PLAN.recipes.map(m).join('')}</tbody></table>
+   <p class="key">Each bar splits the calories: <b class="p">protein</b>, carbs, <b class="f">fat</b>.</p>`;
 }
 function cost(){
   const per=meals.reduce((a,r)=>a+PLAN.use[r.id],0)/nMeals, b=PLAN.recipes.find(r=>r.snack);
-  $('#v-cost').innerHTML=`<div class="stat"><div><span class="big">$${Math.round(total)}</span><span class="small soft">this trip</span></div><div><span class="big">${money(per)}</span><span class="small soft">per meal</span></div>${b?`<div><span class="big">${money(PLAN.use[b.id]/b.recipeYield.n)}</span><span class="small soft">per slice</span></div>`:''}</div>
-   <table><thead><tr><th>Recipe</th><th class="n">Batch</th><th class="n">Each</th></tr></thead><tbody>${PLAN.recipes.map(r=>`<tr><td>${esc(r.name)}</td><td class="n">${money(PLAN.use[r.id])}</td><td class="n">${money(PLAN.use[r.id]/r.recipeYield.n)}</td></tr>`).join('')}</tbody></table>
-   <p class="small soft">Batch counts only what the recipe uses; leftovers carry to next time. Add ${money(opt)} if you're out of flour and protein powder.</p>
-   <details><summary>The receipt</summary><table><tbody>${buy.map(s=>`<tr><td>${esc(s.label||s.name)}</td><td class="n">${money(s.cost)}</td></tr>`).join('')}<tr><td><b style="font-weight:600">Total</b></td><td class="n"><b style="font-weight:600">${money(total)}</b></td></tr></tbody></table></details>`;
+  const optional=PLAN.shop.filter(s=>s.optional);
+  $('#v-cost').innerHTML=`<div class="stat"><div><span class="big">$${Math.round(total)}</span><span class="small soft">at the register</span></div><div><span class="big">${money(per)}</span><span class="small soft">a meal</span></div>${b?`<div><span class="big">${money(PLAN.use[b.id]/b.recipeYield.n)}</span><span class="small soft">a ${esc(b.recipeYield.unit.replace(/s$/,''))} of ${esc(b.name.split(' ').pop().toLowerCase())}</span></div>`:''}</div>
+   <table><thead><tr><th>Recipe</th><th class="n">In the pan</th><th class="n">Each</th></tr></thead><tbody>${PLAN.recipes.map(r=>`<tr><td>${esc(r.name)}</td><td class="n">${money(PLAN.use[r.id])}</td><td class="n">${money(PLAN.use[r.id]/r.recipeYield.n)}</td></tr>`).join('')}</tbody></table>
+   <p class="small soft">“In the pan” counts only what each recipe uses. Whatever’s left of a wedge or a tub carries to next time.${optional.length?` Out of ${names(optional.map(s=>s.name.toLowerCase()))}? Add ${money(opt)}.`:''}</p>
+   <div class="receipt" role="img" aria-label="Estimated receipt, ${money(total)}">
+     <p class="c">${esc(PLAN.store)}</p><p class="c">${esc(PLAN.storeAddress)}</p><hr>
+     ${buy.map(s=>`<p class="l"><span>${esc(s.name.toUpperCase())}</span><span>${s.cost.toFixed(2)}</span></p>`).join('')}<hr>
+     <p class="l t"><span>TOTAL, EST.</span><span>${total.toFixed(2)}</span></p><p class="l"><span>ITEMS</span><span>${buy.length}</span></p><hr>
+     <p class="c">Website prices, ${esc(PLAN.when||'')}</p></div>`;
 }
 const draw=()=>{shop();recipes();cook();macros();cost()};
 const sync=o=>window.MPSync&&window.MPSync.set(o);
 document.addEventListener('click',e=>{
   const h=e.target.closest('[data-k]');
-  if(h){const k=h.dataset.k,v=!ck[k];if(v)ck[k]=true;else delete ck[k];save();sync({[k]:v});
+  if(h){const k=h.dataset.k,v=!ck[k];if(v&&navigator.vibrate)navigator.vibrate(8);if(v)ck[k]=true;else delete ck[k];save();sync({[k]:v});
     document.querySelectorAll(`[data-row="${CSS.escape(k)}"]`).forEach(r=>r.setAttribute('aria-checked',v));h.setAttribute('aria-pressed',v);
     if(k.startsWith('shop.')){const y=scrollY;shop();scrollTo(0,y);} return;}
   const m=e.target.closest('[data-more]');
-  if(m){const p=document.getElementById('m-'+m.dataset.more),o=p.hidden;p.hidden=!o;m.setAttribute('aria-expanded',o);m.textContent=o?'⌃':'⌄';return;}
+  if(m){const p=document.getElementById('m-'+m.dataset.more),o=p.hidden;p.hidden=!o;m.setAttribute('aria-expanded',o);return;}
   if(e.target.id==='clr'){const o={};PLAN.shop.forEach(s=>{if(ck[s.id]){delete ck[s.id];o[s.id]=false}});save();sync(o);shop();}
 });
 const VIEWS=['shop','recipes','cook','macros','cost'];
@@ -268,8 +324,8 @@ draw();route();
 window.MPKey=PLAN.id; window.MPLocal=()=>ck; window.MPMigrate=migrate;
 window.MPApply=remote=>{let ch=false;for(const k in remote){const v=!!remote[k];if(!!ck[k]!==v){ch=true;if(v)ck[k]=true;else delete ck[k];}}
   if(!ch)return;save();const y=scrollY;draw();route();scrollTo(0,y);};
-const foot=t=>{$('#foot').innerHTML=`<p>${esc(PLAN.priced)} ${esc(t)}</p><p>Ingredient photos: Wikimedia Commons, <a href="credits.html">credits and licences</a>. Recipe covers: the creators' YouTube thumbnails.</p>`;};
-window.MPSay=foot; foot('Checkmarks save on this device.');
+const foot=t=>{$('#foot').innerHTML=`<p>${esc(t)}</p><p>Prices checked on centralmarket.com the day of the plan. Ingredient photos from Wikimedia Commons, cut out of their backgrounds: <a href="credits.html">who took them</a>.</p>`;};
+window.MPSay=foot; foot('Ticks save on this phone.');
 }
 </script>
 <script type="module">
@@ -285,7 +341,7 @@ try{
   const app=initializeApp(CFG,"mealprep");
   await signInAnonymously(getAuth(app));
   const ref=doc(getFirestore(app),"mealprep",window.MPKey);
-  window.MPSync={set:o=>setDoc(ref,{checks:o},{merge:true}).catch(()=>say("Couldn't sync that check; it's saved on this device."))};
+  window.MPSync={set:o=>setDoc(ref,{checks:o},{merge:true}).catch(()=>say("That tick didn’t sync. It’s saved on this phone."))};
   let first=true;
   onSnapshot(ref,snap=>{
     const d=snap.data();
@@ -300,9 +356,9 @@ try{
       const full={};for(const k in d.checks)if(!/^(s|c)\d+$|^(taco|bake|pasta|bread)[is]\d+$/.test(k))full[k]=d.checks[k];Object.assign(full,m.map);
       window.MPApply(full);
     }
-    first=false; say("Checkmarks sync across your devices.");
-  },()=>say("Sync is offline; checkmarks save on this device only."));
-}catch(e){say("Checkmarks save on this device only.");}
+    first=false; say("Ticks sync between your phone and laptop.");
+  },()=>say("Offline. Ticks save on this phone until it’s back."));
+}catch(e){say("Ticks save on this phone.");}
 </script>
 </body>
 </html>

@@ -17,15 +17,15 @@ window.FOODS={
  onion:{name:'Yellow onions',aisle:'Produce',img:'onion',base:'g',sold:{by:'each',price:0.54,g:150,word:'medium'},prep:'yellow onions'},
  redonion:{name:'Red onion',aisle:'Produce',img:'redonion',base:'g',sold:{by:'each',price:1.26,g:150,word:'medium'},prep:'red onion'},
  tomato:{name:'Cherry tomatoes',aisle:'Produce',img:'tomato',base:'g',sold:{by:'lb',price:4.99},ea:{g:14,word:'tomato'},prep:'cherry tomatoes',label:'On-the-vine cherry tomatoes'},
- spinach:{name:'Baby spinach',aisle:'Produce',img:'spinach',base:'g',sold:{by:'pack',price:3.14,size:142,word:'bag',show:'5 oz'},label:'H-E-B Organics Fresh Baby Spinach, 5 oz'},
+ spinach:{name:'Baby spinach',aisle:'Produce',base:'g',sold:{by:'pack',price:3.14,size:142,word:'bag',show:'5 oz'},label:'H-E-B Organics Fresh Baby Spinach, 5 oz'},
  basil:{name:'Fresh basil',aisle:'Produce',img:'basil',base:'g',sold:{by:'pack',price:2.68,size:30,word:'bunch',show:'30 g'}},
  greenonion:{name:'Green onions',aisle:'Produce',img:'greenonion',base:'g',sold:{by:'pack',price:0.69,size:100,word:'bunch',show:'100 g'},ea:{g:15,word:'stalk'},prep:'green onions'},
  garlic:{name:'Garlic',aisle:'Produce',img:'garlic',base:'g',sold:{by:'pack',price:0.99,size:50,word:'head'},ea:{g:5,word:'clove'},prep:'garlic'},
  lemon:{name:'Lemon',aisle:'Produce',img:'lemon',base:'ea',sold:{by:'each',price:1.35,g:100,word:'medium'}},
- lime:{name:'Lime',aisle:'Produce',img:'lime',base:'ea',sold:{by:'each',price:0.98,g:65,word:''}},
+ lime:{name:'Limes',aisle:'Produce',base:'ea',sold:{by:'each',price:0.98,g:65,word:'whole'}},
 
  eggs:{name:'Large eggs',aisle:'Dairy & eggs',img:'eggs',base:'ea',sold:{by:'pack',price:2.86,size:12,word:'dozen'},label:'H-E-B Grade AA Cage Free Large Eggs, 12 ct'},
- eggwhite:{name:'Liquid egg whites',aisle:'Dairy & eggs',img:'eggwhite',base:'g',sold:{by:'pack',price:5.87,size:980,word:'carton',show:'32 oz'},label:'Bob Evans Liquid Egg Whites, 32 oz',note:'Cheaper than the 16 oz.'},
+ eggwhite:{name:'Liquid egg whites',aisle:'Dairy & eggs',base:'g',sold:{by:'pack',price:5.87,size:980,word:'carton',show:'32 oz'},label:'Bob Evans Liquid Egg Whites, 32 oz',note:'Cheaper than the 16 oz.'},
  boursin:{name:'Boursin Garlic & Fine Herbs',aisle:'Dairy & eggs',img:'boursin',base:'g',sold:{by:'pack',price:5.98,size:150,word:'block',show:'150 g'},note:'In the cheese case.'},
  parmesan:{name:'Parmigiano Reggiano wedge',aisle:'Dairy & eggs',img:'parmesan',base:'g',sold:{by:'pack',price:11.99,size:200,word:'wedge'},prep:'parmesan',label:'La Traversetolese Parmigiano Reggiano DOP',note:'Cheese counter; they can cut about 4 oz for less. Grate it yourself.'},
  mozzarella:{name:'Shredded part-skim mozzarella',aisle:'Dairy & eggs',img:'mozzarella',base:'g',sold:{by:'pack',price:2.98,size:227,word:'bag',show:'8 oz'},label:'H-E-B Low Moisture Part-Skim Mozzarella, shredded',note:'No reduced-fat shreds listed; this is the closest.'},
@@ -35,12 +35,12 @@ window.FOODS={
  milk:{name:'Whole milk',aisle:'Dairy & eggs',img:'milk',base:'ml',sold:{by:'pack',price:2.04,size:1893,word:'jug',show:'½ gallon'},label:'H-E-B Whole Milk, ½ gal'},
 
  pasta:{name:'Egg pasta nests',aisle:'Pantry',img:'pasta',base:'g',sold:{by:'pack',price:4.79,size:250,word:'bag',show:'8.8 oz'},label:'Rummo Egg Nest Fettuccine, 8.8 oz'},
- broth:{name:'Chicken broth',aisle:'Pantry',img:'broth',base:'ml',sold:{by:'pack',price:2.48,size:946,word:'carton',show:'32 oz'},label:'CM Organics Free Range Chicken Broth'},
+ broth:{name:'Chicken broth',aisle:'Pantry',base:'ml',sold:{by:'pack',price:2.48,size:946,word:'carton',show:'32 oz'},label:'CM Organics Free Range Chicken Broth'},
  tomatopaste:{name:'Tomato paste',aisle:'Pantry',img:'tomatopaste',base:'g',sold:{by:'pack',price:0.92,size:170,word:'can',show:'6 oz'},label:'H-E-B Tomato Paste'},
  chipotle:{name:'Chipotles in adobo',aisle:'Pantry',img:'chipotle',base:'g',sold:{by:'pack',price:1.99,size:198,word:'can',show:'7 oz'},label:'La Costeña Chipotle Peppers in Adobo Sauce'},
  pumpkin:{name:'Pumpkin purée',aisle:'Pantry',base:'g',sold:{by:'pack',price:2.48,size:425,word:'can',show:'15 oz'},label:'H-E-B Organics 100% Pure Pumpkin',note:'Not pie filling.'},
  syrup:{name:'Sugar-free maple syrup',aisle:'Pantry',img:'syrup',base:'ml',sold:{by:'pack',price:2.48,size:355,word:'bottle',show:'12 oz'},label:'Maple Grove Farms Sugar Free Syrup'},
  chips:{name:'Mini chocolate chips',aisle:'Pantry',img:'chips',base:'g',sold:{by:'pack',price:6.99,size:283,word:'bag'},label:'Ghirardelli Mini Semi-Sweet Chocolate Chips',note:"Lily's no-sugar-added: $7.98."},
  flour:{name:'All-purpose flour',aisle:'Pantry',img:'flour',base:'g',sold:{by:'pack',price:2.87,size:907,word:'bag',show:'2 lb'},label:'H-E-B Organics Unbleached All Purpose Flour',optional:'Skip if you have flour.'},
- whey:{name:'Vanilla whey protein',aisle:'Pantry',img:'whey',base:'g',sold:{by:'pack',price:32.37,size:907,word:'tub'},label:'CM Whey Protein Powder, Natural Vanilla',optional:'Skip if you have protein powder.'}
+ whey:{name:'Vanilla whey protein',aisle:'Pantry',base:'g',sold:{by:'pack',price:32.37,size:907,word:'tub'},label:'CM Whey Protein Powder, Natural Vanilla',optional:'Skip if you have protein powder.'}
 };

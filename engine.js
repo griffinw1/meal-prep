@@ -21,12 +21,12 @@ function toBase(qty,unit,food){
 const n0=x=>Math.round(x).toLocaleString('en-US');
 const trim=x=>String(+x.toFixed(2));
 const plural=(w,n)=>!w||n===1?w:/^(dozen|medium|large|small)$/.test(w)?w:/(ch|sh|s|x|o)$/.test(w)?w+'es':w+'s';
-function mass(g){return g>=1000?`${trim(g/1000)} kg · ${trim(g/453.6>=10?Math.round(g/453.6*10)/10:g/453.6)} lb`:`${n0(g)} g`;}
+function mass(g){const lb=g/453.6;return `${lb>=10?Math.round(lb):trim(Math.round(lb*10)/10)} lb (${g>=1000?trim(Math.round(g/100)/10)+' kg':n0(g)+' g'})`;}
 function fmt(v,food){ // an amount in base units, written for people
   if(food.base==='ea'){const r=Math.round(v*2)/2;return `${r} ${plural(food.sold&&food.sold.word||'',r)}`.trim();}
   const s=food.base==='g'?(v>=1000?`${n0(v)} g`:`${n0(v)} g`):`${n0(v)} ml`;
   const e=food.ea||(food.sold&&food.sold.by==='each'&&food.sold);
-  if(e&&e.g){const r=v/e.g,k=Math.max(1,r>=4?Math.round(r):Math.round(r*2)/2);return `${s} · about ${k} ${plural(e.word,k)}`.replace(/ +$/,'');}
+  if(e&&e.g){const r=v/e.g,k=Math.max(1,r>=4?Math.round(r):Math.round(r*2)/2);return `${s}, ~${k} ${plural(e.word,k)}`.replace(/ +$/,'');}
   return s;
 }
 const money=n=>'$'+n.toFixed(2);
@@ -52,12 +52,12 @@ window.buildPlan=function(spec,R,F){
   const shop=Object.keys(F).filter(k=>need[k]).map(k=>{
     const f=F[k],s=f.sold,v=need[k].total; let amount,cost,price,unitCost;
     if(s.by==='lb'){cost=v/453.6*s.price;unitCost=s.price/453.6;price=`${money(s.price)}/lb`;
-      amount=mass(v)+(f.ea?` · about ${Math.max(1,Math.round(v/f.ea.g))}`:'');}
+      amount=mass(v)+(f.ea?`, roughly ${Math.max(1,Math.round(v/f.ea.g))}`:'');}
     else if(s.by==='each'){const g=f.base==='ea'?1:s.g,c=Math.max(1,Math.ceil(v/g-0.15));cost=c*s.price;unitCost=s.price/g;price=`${money(s.price)} each`;
-      amount=f.base==='ea'?`${c}${s.word?' '+s.word:''}${s.g?' · '+n0(c*s.g)+' g':''}`:`${c*s.g>=1000?trim(c*s.g/1000)+' kg':n0(c*s.g)+' g'} · ${c} ${s.word}`;}
+      amount=f.base==='ea'?`${c}${s.word?' '+s.word:''}`:`${c} ${s.word} (${c*s.g>=1000?trim(Math.round(c*s.g/100)/10)+' kg':n0(c*s.g)+' g'})`;}
     else {const c=Math.max(1,Math.ceil(v/s.size-0.02));cost=c*s.price;unitCost=s.price/s.size;price=c>1?`${money(s.price)} each`:money(s.price);
-      amount=`${c} ${plural(s.word,c)}${s.show?' · '+s.show+(c>1?' each':''):''}`;
-      if(v<c*s.size*0.6&&f.base!=='ea')amount+=` · need ${fmt(v,f).split(' · ')[0]}`;}
+      amount=s.word==='dozen'?`${c} dozen`:c>1?`${c} × ${s.show?s.show+' ':''}${plural(s.word,c)}`:`${s.show?s.show+' ':'1 '}${s.word}`;
+      if(v<c*s.size*0.6&&f.base!=='ea')amount+=` (need ${fmt(v,f).split(', ')[0]})`;}
     for(const [rid,q] of Object.entries(need[k].by))use[rid]+=q*unitCost;
     return {id:'shop.'+k,aisle:f.aisle,img:f.img,name:f.name,amount,label:f.label,price,cost:Math.round(cost*100)/100,
       for:need[k].tags.join(', '),note:f.note,optional:f.optional};
@@ -72,7 +72,7 @@ window.buildPlan=function(spec,R,F){
   const nMeals=recipes.filter(r=>!r.snack).reduce((a,r)=>a+r.recipeYield.n,0);
   const gearTxt=[...Object.entries(gear).map(([k,n])=>n>1?`${n} × ${k}`:k),`about ${nMeals} containers`].join(', ');
   const cap=s=>s[0].toUpperCase()+s.slice(1);
-  if(spices.length)shop.push({id:'shop.spices',aisle:'Check at home',name:'Spices',amount:'buy only what’s missing',note:cap(spices.join(', '))+'.'});
+  if(spices.length)shop.push({id:'shop.spices',aisle:'Check at home',name:'Spices',amount:'only what’s run out',note:cap(spices.join(', '))+'.'});
   if(staples.length)shop.push({id:'shop.staples',aisle:'Check at home',name:'Staples',amount:'oil, spray, baking',note:cap(staples.join(', '))+'.'});
   shop.push({id:'shop.gear',aisle:'Check at home',name:'Gear',amount:'pans, foil, containers',note:cap(gearTxt)+'.'});
 
@@ -82,7 +82,7 @@ window.buildPlan=function(spec,R,F){
     const c=chop[k]||(chop[k]={food:i.food,verb:i.prep,how:i.how||'',by:[]});c.by.push([r.tag.toLowerCase(),toBase(i.qty,i.unit,F[i.food])*b]);}));
   const chopItems=Object.values(chop).map(c=>{const f=F[c.food],tot=c.by.reduce((a,x)=>a+x[1],0);
     return {id:'prep.'+c.food,img:f.img,text:`${c.verb} the ${f.prep||f.name.toLowerCase()}${c.how}`,
-      amount:c.by.length>1?c.by.map(([t,v])=>`${fmt(v,f).split(' · ')[0]} ${t}`).join(' · '):fmt(tot,f).replace(/ · about/,' ·')};});
+      amount:c.by.length>1?c.by.map(([t,v])=>`${fmt(v,f).split(', ')[0]} for the ${t}`).join(', '):fmt(tot,f)};});
   const extra=g=>picks.flatMap(({r,b})=>(r.mise||[]).filter(m=>m.group===g).map(m=>({...m,amount:b>1&&m.amount&&!/^see/.test(m.amount)?m.amount+' ×'+b:m.amount})));
   const pans=Object.entries(gear).filter(([k])=>/dish|pan/.test(k));
   const prep=[{group:'Chop',items:chopItems},{group:'Measure',items:extra('Measure')},
