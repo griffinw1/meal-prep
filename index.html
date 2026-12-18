@@ -127,166 +127,24 @@ footer a{color:var(--soft)}
 <footer id="foot"></footer>
 </div>
 
+<script src="foods.js"></script>
+<script src="recipes.js"></script>
+<script src="engine.js"></script>
 <script>
 {
 /* ==================== THE CURRENT PLAN ====================
-   Shaped like schema.org/Recipe. Every checklist item has a permanent id; never reuse or renumber ids.
-   New prep: replace this block and give PLAN.id a new value (that starts a fresh checklist). */
-const PLAN={
+   Pick recipes from recipes.js and how many batches of each. Foods, prices and pack sizes live in foods.js;
+   the shopping list, prep, costs and totals are all worked out by engine.js.
+   New prep: change the recipes and give id a new value (that starts a fresh checklist).
+   Try any combo without editing: add ?r=pasta*2,bread to the link. */
+const SPEC={
  id:'2026-12-17',
  name:'Egg bake, taco beef, Boursin pasta & pumpkin bread',
  when:'Dec 17, 2026', store:'Central Market, Lovers Lane', storeAddress:'5750 E Lovers Ln, Dallas',
  priced:'Prices from centralmarket.com on Dec 17, 2026.',
- recipes:[
- {'@type':'Recipe',id:'taco',name:'Taco Beef & Sweet Potato',author:'Your recipe',video:'',cover:['beef','sweetpotato','onion'],
-  recipeYield:{n:5,unit:'bowls'},nutrition:{calories:540,proteinContent:51,carbohydrateContent:49,fatContent:15},
-  note:'Central Market has no 96/4 beef, so this uses 93/7 (about 40 kcal more a bowl).',
-  recipeIngredient:[
-   {id:'taco.beef',img:'beef',item:'93/7 ground beef',amount:'1,000 g'},
-   {id:'taco.sweetpotato',img:'sweetpotato',item:'Sweet potato, diced ¾ in',amount:'1,000 g · about 4 medium'},
-   {id:'taco.onion',img:'onion',item:'Yellow onion, diced',amount:'375 g · 2½ medium'},
-   {id:'taco.spice1',item:'Chili powder · cumin · smoked paprika',amount:'2 tbsp · 2 tsp · 1½ tsp'},
-   {id:'taco.spice2',item:'Garlic powder · onion powder · oregano',amount:'1 tsp each'},
-   {id:'taco.salt',item:'Salt · pepper',amount:'1½ tsp · ½ tsp'},
-   {id:'taco.water',item:'Water',amount:'⅓ cup · 80 ml'},
-   {id:'taco.yogurt',img:'yogurt',item:'Nonfat Greek yogurt (sauce)',amount:'250 g · 1 cup'},
-   {id:'taco.chipotle',img:'chipotle',item:'Chipotles in adobo, minced (sauce)',amount:'1–2 peppers · 20 g, + 1 tbsp adobo'},
-   {id:'taco.lime',img:'lime',item:'Lime juice (sauce)',amount:'1 lime · 2 tbsp'},
-   {id:'taco.sauceSpice',item:'Garlic powder · cumin · salt (sauce)',amount:'½ tsp · ¼ tsp · ½ tsp'}],
-  recipeInstructions:[
-   {id:'taco.st1',text:'Roast the sweet potatoes at 425°F for 25–30 min, flipping halfway. Spray, salt, ½ tsp cumin, ½ tsp chili powder.'},
-   {id:'taco.st2',text:'Cook the onion 3–4 min, add the beef and break it up, 6–8 min.'},
-   {id:'taco.st3',text:'Add the seasoning and water, simmer 2–3 min until coated.'},
-   {id:'taco.st4',text:'Stir the sauce together and taste.'},
-   {id:'taco.st5',text:'Portion 5 bowls; sauce in 2 oz side cups.'}]},
- {'@type':'Recipe',id:'bake',name:'Crispy Potato Breakfast Bake',author:'FeastRecipes',video:'https://www.youtube.com/shorts/fI1C5GtoJ2U',
-  recipeYield:{n:6,unit:'squares'},nutrition:{calories:558,proteinContent:57,carbohydrateContent:35,fatContent:20},
-  note:'His recipe plus 450 g more potato. Amounts the video doesn’t give were worked back from his macros; times are mine. Uses 93/7 beef and part-skim mozzarella (what Central Market has).',
-  recipeIngredient:[
-   {id:'bake.potato',img:'babypotato',item:'Baby potatoes',amount:'1,200 g · about 40'},
-   {id:'bake.eggs',img:'eggs',item:'Whole eggs',amount:'6 large · 300 g'},
-   {id:'bake.whites',img:'eggwhite',item:'Liquid egg whites',amount:'2 cups · 485 g'},
-   {id:'bake.beef',img:'beef',item:'93/7 ground beef',amount:'907 g · 2 lb'},
-   {id:'bake.herbs',item:'Sage · thyme · crushed fennel',amount:'2 tsp · 1 tsp · 1 tsp'},
-   {id:'bake.spice',item:'Garlic powder · smoked paprika · chili flakes',amount:'1 tsp · 1 tsp · ½ tsp'},
-   {id:'bake.salt',item:'Salt · pepper',amount:'1½ tsp · 1 tsp'},
-   {id:'bake.tomato',img:'tomato',item:'Cherry tomatoes, halved',amount:'150 g · about 10'},
-   {id:'bake.mozz',img:'mozzarella',item:'Shredded part-skim mozzarella, rinsed',amount:'113 g · 1 cup'},
-   {id:'bake.parm',img:'parmesan',item:'Parmigiano Reggiano, finely grated',amount:'30 g · ⅓ cup'},
-   {id:'bake.scallion',img:'greenonion',item:'Green onions',amount:'45 g · 3 stalks'}],
-  recipeInstructions:[
-   {id:'bake.st1',text:'Boil the potatoes in salted water until fork-tender, 12–15 min. Drain.'},
-   {id:'bake.st2',text:'Spray a deep 9×13 and mash the potatoes flat into a crust. Spray, salt, pepper.'},
-   {id:'bake.st3',text:'Bake at 425°F until golden and crisp, 25–30 min.'},
-   {id:'bake.st4',text:'Brown the beef with the seasoning.'},
-   {id:'bake.st5',text:'Whisk the eggs and whites, pour over the crust, add the beef and tomatoes.'},
-   {id:'bake.st6',text:'Rinse the cheese in a strainer, squeeze it dry and scatter it over, then the parmesan.'},
-   {id:'bake.st7',text:'Bake uncovered at 375°F until the centre is set (160°F), 25–35 min. Rest 10 min, add green onions, cut 6.'}]},
- {'@type':'Recipe',id:'pasta',name:'Tomato Basil Boursin Chicken Pasta',author:'Adam Wolfe',video:'https://www.youtube.com/shorts/tzBxTYoldjA',
-  recipeYield:{n:6,unit:'meals'},nutrition:{calories:544,proteinContent:54,carbohydrateContent:34,fatContent:20},
-  note:'His recipe with 2.5 lb chicken (was 2) and the whole Boursin block.',
-  recipeIngredient:[
-   {id:'pasta.nests',img:'pasta',item:'Pasta nests (Rummo egg fettuccine)',amount:'227 g dry · 8 oz'},
-   {id:'pasta.chicken',img:'chicken',item:'Chicken breast, diced',amount:'1,134 g · about 4 breasts'},
-   {id:'pasta.boursin',img:'boursin',item:'Boursin Garlic & Fine Herbs',amount:'150 g · 1 block'},
-   {id:'pasta.tomato',img:'tomato',item:'Cherry tomatoes, halved',amount:'340 g · about 25'},
-   {id:'pasta.redonion',img:'redonion',item:'Red onion, diced',amount:'150 g · 1 medium'},
-   {id:'pasta.garlic',img:'garlic',item:'Garlic, thinly sliced',amount:'15 g · 3 cloves'},
-   {id:'pasta.spinach',img:'spinach',item:'Fresh spinach',amount:'30 g · a big handful'},
-   {id:'pasta.paste',img:'tomatopaste',item:'Tomato paste',amount:'48 g · 3 tbsp'},
-   {id:'pasta.oil',item:'Olive oil',amount:'13 g · 1 tbsp'},
-   {id:'pasta.broth',img:'broth',item:'Chicken broth',amount:'600 ml · 2½ cups + a splash'},
-   {id:'pasta.parm',img:'parmesan',item:'Parmigiano Reggiano, finely grated',amount:'50 g · ½ cup'},
-   {id:'pasta.lemon',img:'lemon',item:'Lemon zest',amount:'1 lemon'},
-   {id:'pasta.basil',img:'basil',item:'Fresh basil',amount:'10 g · a small handful'},
-   {id:'pasta.herbs',item:'Oregano · basil · parsley (dried)',amount:'2 tsp · 1 tsp · 1 tsp'},
-   {id:'pasta.spice',item:'Garlic powder · chili flakes · salt · pepper',amount:'1 tsp · ½ tsp · ½ tsp · ½ tsp'},
-   {id:'pasta.chickenSpice',item:'For the chicken: garlic powder · Italian seasoning · paprika · salt · pepper',amount:'2 tsp · 2 tsp · 1 tsp · 1 tsp · ½ tsp'}],
-  recipeInstructions:[
-   {id:'pasta.st1',text:'Oven 400°F. Boursin in the centre of a 9×13, dry pasta nests around it.'},
-   {id:'pasta.st2',text:'Tomatoes, onion, garlic and spinach around the nests. Add the tomato paste, seasoning, lemon zest and oil. Pour the broth over.'},
-   {id:'pasta.st3',text:'Cover tightly with foil and bake 40 min until the pasta is tender. Stir halfway; add broth if dry.'},
-   {id:'pasta.st4',text:'Meanwhile season the chicken and cook it to 165°F.'},
-   {id:'pasta.st5',text:'Stir into a creamy sauce, add the chicken and parmesan, top with basil, divide into 6.'}]},
- {'@type':'Recipe',id:'bread',name:'Chocolate Chip Protein Pumpkin Bread',author:'Adam Wolfe',video:'https://www.youtube.com/shorts/ibHE93PQ4W8',snack:true,
-  recipeYield:{n:6,unit:'slices'},nutrition:{calories:306,proteinContent:18,carbohydrateContent:36,fatContent:10},
-  note:'A snack, not a meal. His recipe plus ⅓ cup mini chocolate chips, with whole milk instead of almond milk and whipped butter instead of light butter.',
-  recipeIngredient:[
-   {id:'bread.flour',img:'flour',item:'All-purpose flour',amount:'188 g · 1½ cups'},
-   {id:'bread.whey',img:'whey',item:'Vanilla whey protein',amount:'60 g · 2 scoops'},
-   {id:'bread.eggs',img:'eggs',item:'Large eggs',amount:'3 · 150 g'},
-   {id:'bread.pumpkin',item:'Pumpkin purée',amount:'245 g · 1 cup'},
-   {id:'bread.cottage',img:'cottage',item:'Fat-free cottage cheese, blended',amount:'170 g · ¾ cup'},
-   {id:'bread.milk',img:'milk',item:'Whole milk',amount:'80 ml · ⅓ cup'},
-   {id:'bread.syrup',img:'syrup',item:'Sugar-free maple syrup',amount:'60 ml · ¼ cup'},
-   {id:'bread.butter',img:'butter',item:'Whipped butter, melted',amount:'20 g · 2 tbsp'},
-   {id:'bread.leaven',item:'Baking powder · baking soda',amount:'2 tsp · ½ tsp'},
-   {id:'bread.spice',item:'Pumpkin pie spice · vanilla · salt',amount:'2 tsp · 1 tsp · ¼ tsp'},
-   {id:'bread.chips',img:'chips',item:'Mini chocolate chips',amount:'55 g · ⅓ cup, plus a few'}],
-  recipeInstructions:[
-   {id:'bread.st1',text:'Oven 350°F. Line a 9×5 loaf pan with parchment.'},
-   {id:'bread.st2',text:'Whisk the wet: eggs, pumpkin, blended cottage cheese, milk, butter, syrup, vanilla.'},
-   {id:'bread.st3',text:'Whisk the dry: flour, protein, baking powder, soda, spice, salt. Toss the chips in the dry so they don’t sink.'},
-   {id:'bread.st4',text:'Fold wet into dry until just combined. Into the pan; press a few chips on top.'},
-   {id:'bread.st5',text:'Bake about 50 min (check at 40; foil if browning). Cool 15–20 min in the pan, cut 6.'}]}
- ],
- // what to buy, by aisle. name = what to look for; label = the store's exact listing (shown on tap)
- shop:[
-  {id:'shop.beef',aisle:'Meat',img:'beef',name:'93% lean ground beef',amount:'1.9 kg · 4.2 lb',label:'CM Natural Angus 93% Extra Lean Ground Beef',price:'$8.99/lb',cost:37.76,for:'Taco, bake',note:'The leanest they list; there is no 96/4.'},
-  {id:'shop.chicken',aisle:'Meat',img:'chicken',name:'Chicken breast',amount:'1.13 kg · 2.5 lb · about 4',label:'CM Air-Chilled Boneless Skinless Chicken Breast',price:'about $7.50/lb',cost:19.00,for:'Pasta',note:'Priced by the pack, so the cost is an estimate.'},
-  {id:'shop.sweetpotato',aisle:'Produce',img:'sweetpotato',name:'Sweet potatoes',amount:'1.1 kg · 4 medium',price:'$0.88 each',cost:3.52,for:'Taco'},
-  {id:'shop.babypotato',aisle:'Produce',img:'babypotato',name:'Baby potatoes',amount:'1.36 kg · 2 bags',label:"Melissa's Baby Medley Potatoes, 24 oz",price:'$5.98',cost:11.96,for:'Bake'},
-  {id:'shop.onion',aisle:'Produce',img:'onion',name:'Yellow onions',amount:'450 g · 3 medium',price:'$0.54 each',cost:1.62,for:'Taco'},
-  {id:'shop.redonion',aisle:'Produce',img:'redonion',name:'Red onion',amount:'150 g · 1 medium',price:'$1.26',cost:1.26,for:'Pasta'},
-  {id:'shop.tomato',aisle:'Produce',img:'tomato',name:'Cherry tomatoes',amount:'500 g · 1.2 lb',label:'On-the-vine cherry tomatoes',price:'$4.99/lb',cost:5.99,for:'Bake, pasta'},
-  {id:'shop.spinach',aisle:'Produce',img:'spinach',name:'Baby spinach',amount:'1 bag · 5 oz',label:'H-E-B Organics Fresh Baby Spinach, 5 oz',price:'$3.14',cost:3.14,for:'Pasta'},
-  {id:'shop.basil',aisle:'Produce',img:'basil',name:'Fresh basil',amount:'1 bunch · 30 g',price:'$2.68',cost:2.68,for:'Pasta'},
-  {id:'shop.greenonion',aisle:'Produce',img:'greenonion',name:'Green onions',amount:'1 bunch · 100 g',price:'$0.69',cost:0.69,for:'Bake'},
-  {id:'shop.garlic',aisle:'Produce',img:'garlic',name:'Garlic',amount:'1 head',price:'$0.99',cost:0.99,for:'Pasta'},
-  {id:'shop.lemon',aisle:'Produce',img:'lemon',name:'Lemon',amount:'1 medium · 100 g',price:'$1.35',cost:1.35,for:'Pasta'},
-  {id:'shop.lime',aisle:'Produce',img:'lime',name:'Lime',amount:'1 · 65 g',price:'$0.98',cost:0.98,for:'Taco sauce'},
-  {id:'shop.eggs',aisle:'Dairy & eggs',img:'eggs',name:'Large eggs',amount:'1 dozen',label:'H-E-B Grade AA Cage Free Large Eggs, 12 ct',price:'$2.86',cost:2.86,for:'Bake, bread'},
-  {id:'shop.eggwhite',aisle:'Dairy & eggs',img:'eggwhite',name:'Liquid egg whites',amount:'32 oz carton',label:'Bob Evans Liquid Egg Whites, 32 oz',price:'$5.87',cost:5.87,for:'Bake',note:'Cheaper than the 16 oz.'},
-  {id:'shop.boursin',aisle:'Dairy & eggs',img:'boursin',name:'Boursin Garlic & Fine Herbs',amount:'1 block · 150 g',price:'$5.98',cost:5.98,for:'Pasta',note:'In the cheese case.'},
-  {id:'shop.parmesan',aisle:'Dairy & eggs',img:'parmesan',name:'Parmigiano Reggiano wedge',amount:'need 80 g · 3 oz',label:'La Traversetolese Parmigiano Reggiano DOP',price:'$11.99',cost:11.99,for:'Bake, pasta',note:'Cheese counter; they can cut about 4 oz for less. Grate it yourself.'},
-  {id:'shop.mozzarella',aisle:'Dairy & eggs',img:'mozzarella',name:'Shredded part-skim mozzarella',amount:'8 oz bag',label:'H-E-B Low Moisture Part-Skim Mozzarella, shredded',price:'$2.98',cost:2.98,for:'Bake',note:'No reduced-fat shreds listed; this is the closest.'},
-  {id:'shop.yogurt',aisle:'Dairy & eggs',img:'yogurt',name:'Nonfat plain Greek yogurt',amount:'1 tub',label:'H-E-B 17g Protein Nonfat Greek Yogurt, Plain',price:'$4.88',cost:4.88,for:'Taco sauce'},
-  {id:'shop.cottage',aisle:'Dairy & eggs',img:'cottage',name:'Fat-free cottage cheese',amount:'11.3 oz',label:'Glenisk Natural Fat Free Cottage Cheese',price:'$6.79',cost:6.79,for:'Bread',note:'The only fat-free one listed.'},
-  {id:'shop.butter',aisle:'Dairy & eggs',img:'butter',name:'Whipped butter',amount:'8 oz tub',label:'Land O Lakes Whipped Salted Butter',price:'$3.94',cost:3.94,for:'Bread',note:'No light butter listed.'},
-  {id:'shop.milk',aisle:'Dairy & eggs',img:'milk',name:'Whole milk',amount:'½ gallon',label:'H-E-B Whole Milk, ½ gal',price:'$2.04',cost:2.04,for:'Bread'},
-  {id:'shop.pasta',aisle:'Pantry',img:'pasta',name:'Egg pasta nests',amount:'8.8 oz',label:'Rummo Egg Nest Fettuccine, 8.8 oz',price:'$4.79',cost:4.79,for:'Pasta'},
-  {id:'shop.broth',aisle:'Pantry',img:'broth',name:'Chicken broth',amount:'32 oz carton',label:'CM Organics Free Range Chicken Broth',price:'$2.48',cost:2.48,for:'Pasta'},
-  {id:'shop.tomatopaste',aisle:'Pantry',img:'tomatopaste',name:'Tomato paste',amount:'6 oz can',label:'H-E-B Tomato Paste',price:'$0.92',cost:0.92,for:'Pasta'},
-  {id:'shop.chipotle',aisle:'Pantry',img:'chipotle',name:'Chipotles in adobo',amount:'7 oz can',label:'La Costeña Chipotle Peppers in Adobo Sauce',price:'$1.99',cost:1.99,for:'Taco sauce'},
-  {id:'shop.pumpkin',aisle:'Pantry',name:'Pumpkin purée',amount:'15 oz can',label:'H-E-B Organics 100% Pure Pumpkin',price:'$2.48',cost:2.48,for:'Bread',note:'Not pie filling.'},
-  {id:'shop.syrup',aisle:'Pantry',img:'syrup',name:'Sugar-free maple syrup',amount:'12 oz',label:'Maple Grove Farms Sugar Free Syrup',price:'$2.48',cost:2.48,for:'Bread'},
-  {id:'shop.chips',aisle:'Pantry',img:'chips',name:'Mini chocolate chips',amount:'1 bag',label:'Ghirardelli Mini Semi-Sweet Chocolate Chips',price:'$6.99',cost:6.99,for:'Bread',note:"Lily's no-sugar-added: $7.98."},
-  {id:'shop.flour',aisle:'Pantry',img:'flour',name:'All-purpose flour',amount:'2 lb bag',label:'H-E-B Organics Unbleached All Purpose Flour',price:'$2.87',cost:2.87,for:'Bread',optional:'Skip if you have flour.'},
-  {id:'shop.whey',aisle:'Pantry',img:'whey',name:'Vanilla whey protein',amount:'1 tub',label:'CM Whey Protein Powder, Natural Vanilla',price:'$32.37',cost:32.37,for:'Bread',optional:'Skip if you have protein powder.'},
-  {id:'shop.spices',aisle:'Check at home',name:'Spices',amount:'buy only what’s missing',note:'Chili powder, cumin, smoked paprika, paprika, garlic powder, onion powder, oregano, dried basil, parsley, Italian seasoning, sage, thyme, fennel seed, chili flakes, pumpkin pie spice.'},
-  {id:'shop.staples',aisle:'Check at home',name:'Staples',amount:'oil, spray, baking',note:'Olive oil, cooking spray, salt, pepper, baking powder, baking soda, vanilla.'},
-  {id:'shop.gear',aisle:'Check at home',name:'Gear',amount:'pans, foil, containers',note:'Two 9×13 dishes, a 9×5 loaf pan, foil, parchment, about 17 containers and 5 small sauce cups.'}
- ],
- // mise en place: everything done before the oven timeline starts
- prep:[
-  {group:'Chop',items:[
-   {id:'prep.sweetpotato',img:'sweetpotato',text:'Dice the sweet potatoes, ¾ in',amount:'1,000 g'},
-   {id:'prep.onion',img:'onion',text:'Dice the yellow onions',amount:'375 g'},
-   {id:'prep.redonion',img:'redonion',text:'Dice the red onion',amount:'150 g'},
-   {id:'prep.garlic',img:'garlic',text:'Slice the garlic thinly',amount:'3 cloves'},
-   {id:'prep.tomato',img:'tomato',text:'Halve all the cherry tomatoes',amount:'150 g bake · 340 g pasta'},
-   {id:'prep.chicken',img:'chicken',text:'Dice the chicken',amount:'1,134 g'},
-   {id:'prep.scallion',img:'greenonion',text:'Slice the green onions',amount:'3 stalks'},
-   {id:'prep.parm',img:'parmesan',text:'Grate the parmesan',amount:'80 g'}]},
-  {group:'Measure',items:[
-   {id:'prep.tacoSpice',text:'Taco seasoning in a cup',amount:'see Taco'},
-   {id:'prep.sausageSpice',text:'Sausage seasoning in a cup',amount:'see Bake'},
-   {id:'prep.pastaSpice',text:'Pasta and chicken seasonings, two cups',amount:'see Pasta'},
-   {id:'prep.cottage',img:'cottage',text:'Blend the cottage cheese smooth',amount:'170 g'}]},
-  {group:'Set out',items:[
-   {id:'prep.pans',text:'Two 9×13 dishes sprayed, loaf pan lined',amount:''},
-   {id:'prep.pot',text:'Big pot of salted water on to boil',amount:''}]}
- ],
+ recipes:[{ref:'taco',batches:1},{ref:'bake',batches:1},{ref:'pasta',batches:1},{ref:'bread',batches:1}],
+ cookNote:'About 2½ hours, two 9×13s and a loaf pan.',
+ // hand-written order for this exact set (leave out and the page lists each recipe's steps in turn)
  timeline:[
   {id:'t.boil',t:'0:00',text:'Baby potatoes into the boiling water. Oven to 425°F.'},
   {id:'t.sweet',t:'0:10',text:'Sweet potatoes in the oven, 25–30 min.'},
@@ -300,18 +158,23 @@ const PLAN={
   {id:'t.breadOut',t:'2:25',text:'Bread out, cool 15–20 min in the pan, cut 6.'},
   {id:'t.store',t:'End',text:'Fridge 3–4 days. Freeze what you won’t eat by then; the bake and pasta freeze best.'}
  ],
- // dollars each batch actually uses (for cost per meal)
- use:{taco:32.77,bake:44.98,pasta:49.22,bread:29.66}
 };
+const TRY=new URLSearchParams(location.search).get('r');
+if(TRY){const rs=TRY.split(',').map(x=>{const [ref,b]=x.trim().split('*');return {ref,batches:+b||1}}).filter(x=>RECIPES[x.ref]);
+  if(rs.length){const key=rs.map(x=>x.ref+(x.batches>1?x.batches:'')).join('-');
+    Object.assign(SPEC,{id:('try-'+key).slice(0,40),name:'',recipes:rs,timeline:undefined,cookNote:'',when:'Trying a combo'});}}
+const PLAN=buildPlan(SPEC,RECIPES,FOODS);
 /* ==================== end of plan ==================== */
 
 /* Old checklist keys (before Dec 17 redesign) → permanent ids. Keep this so checks saved earlier still land on the right item. */
 const OLD={shop:['beef','chicken','sweetpotato','babypotato','onion','redonion','tomato','spinach','basil','greenonion','garlic','lemon','lime','eggs','eggwhite','boursin','parmesan','mozzarella','yogurt','cottage','butter','milk','pasta','broth','tomatopaste','chipotle','pumpkin','syrup','chips','flour','whey','spices','staples','gear'],
   cook:['t.boil','t.sweet','t.crust','t.beef','t.bakeIn','t.pastaIn','t.sauce','t.breadIn','t.portion','t.breadOut','t.store'],
   ingOld:{taco:11,bake:11,pasta:16,bread:11}};
+const ALIAS={'prep.scallion':'prep.greenonion','prep.parm':'prep.parmesan'};
 const migrate=o=>{const n={};let ch=false;
-  for(const [k,v] of Object.entries(o||{})){let m=null,x;
-    if((x=/^s(\d+)$/.exec(k))&&OLD.shop[+x[1]])m='shop.'+OLD.shop[+x[1]];
+  for(const [k,v] of Object.entries(o||{})){let m=ALIAS[k]||null,x;
+    if(m);
+    else if((x=/^s(\d+)$/.exec(k))&&OLD.shop[+x[1]])m='shop.'+OLD.shop[+x[1]];
     else if((x=/^c(\d+)$/.exec(k))&&OLD.cook[+x[1]])m=OLD.cook[+x[1]];
     else if((x=/^(taco|bake|pasta|bread)i(\d+)$/.exec(k))){const r=PLAN.recipes.find(r=>r.id===x[1]);m=r&&r.recipeIngredient[+x[2]]&&r.recipeIngredient[+x[2]].id;}
     else if((x=/^(taco|bake|pasta|bread)s(\d+)$/.exec(k)))m=x[1]+'.st'+(+x[2]+1);
@@ -364,7 +227,7 @@ function recipes(){
 function cook(){
   $('#v-cook').innerHTML=`<div><h2>Mise en place</h2><p class="small soft" style="margin-top:4px">Do all of this before the oven goes on.</p></div>`
   +PLAN.prep.map(g=>`<div><h3>${esc(g.group)}</h3>${g.items.map(i=>row(i.id,i.img?IMGs(i.img):'',i.text,i.amount)).join('')}</div>`).join('')
-  +`<div><h2>The cook</h2><p class="small soft" style="margin-top:4px">About 2½ hours, two 9×13s and a loaf pan.</p></div>
+  +`<div><h2>The cook</h2>${PLAN.cookNote?`<p class="small soft" style="margin-top:4px">${esc(PLAN.cookNote)}</p>`:''}</div>
    <div>${PLAN.timeline.map(t=>row(t.id,`<span class="time">${esc(t.t)}</span>`,t.text,'')).join('')}</div>`;
 }
 function macros(){

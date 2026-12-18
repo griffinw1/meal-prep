@@ -12,3 +12,6 @@ Plan (see the /reframe answer in chat):
   recipes into one list, roll up to buyable pack sizes, and map each food to a store product (Central Market label, price, aisle).
 - Recipe source of truth = the Overworld cookbook (`~/OverworldData/kitchen/reels/*.json` + `import/kitchen.json`), not a copy
   inside this page. Do the redesign (steps 1–7 above) first, then this.
+
+
+**Done Dec 17:** recipes.js + foods.js + engine.js (scale, convert, aggregate, round to packs, price). See README.md. Still open: macros are typed per recipe rather than computed from USDA data; pulling recipes from the Overworld cookbook; refreshing prices.
