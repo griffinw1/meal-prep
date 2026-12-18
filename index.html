@@ -5,266 +5,412 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Meal prep</title>
 <meta name="description" content="Current meal prep plan: shopping list, recipes, macros, cost and cook order.">
-<meta name="theme-color" content="#c8341c">
+<meta name="theme-color" content="#fbfaf7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#15130f" media="(prefers-color-scheme: dark)">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500;6..72,600&family=Inter:wght@400;500;600&display=swap">
 <style>
-/* Meal prep board: always shows the CURRENT plan. Phone-first. Tabs: Shop · Recipes · Macros · Cost · Cook.
-   To start a new plan, change PLAN.id (resets the checkboxes) and the data arrays below. */
+/* Meal prep board. Phone-first. The design is fixed; each new prep only changes the PLAN data block in the script.
+   Tokens: 2 accents (tomato, basil), 4 spacing steps, 1 radius, 4 type sizes on a 1.25 scale. Serif for titles, Inter for everything else. */
 :root{color-scheme:light dark;
-  --bg:light-dark(#ffffff,#141210);--card:light-dark(#f6f4f1,#1f1c19);--ink:light-dark(#1a1714,#f1ede8);--soft:light-dark(#655d55,#b3aaa0);
-  --line:light-dark(#e6e1da,#332e29);--red:light-dark(#c8341c,#ff7a5c);--redsoft:light-dark(#fbe6e1,#3a211b);
-  --yel:light-dark(#f2b632,#f2b632);--ok:light-dark(#2f7a46,#79c98f);--oksoft:light-dark(#e3f1e7,#1d3326)}
+  --bg:light-dark(#fbfaf7,#15130f); --ink:light-dark(#1d1a16,#f2eee7); --soft:light-dark(#6f675d,#a69d91);
+  --rule:light-dark(#e9e4dc,#2c2823); --tile:#f3efe8;
+  --tomato:light-dark(#b8361f,#f07a5f); --basil:light-dark(#2f6b45,#7cc596);
+  --s1:8px; --s2:16px; --s3:24px; --s4:40px; --r:14px;
+  --t1:14px; --t2:17.5px; --t3:22px; --t4:27.5px;
+  --serif:"Newsreader",Georgia,serif; --sans:Inter,system-ui,-apple-system,sans-serif}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-html{scroll-padding-top:70px;-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,-apple-system,sans-serif;overflow-x:clip;
-  padding:0 max(16px,env(safe-area-inset-right)) 60px max(16px,env(safe-area-inset-left))}
-.wrap{max-width:760px;margin:0 auto}
-h1,h2,h3{font-family:Archivo,Inter,sans-serif;margin:0;line-height:1.1}
-p{margin:0}a{color:var(--red)}
-header{background:#c8341c;color:#fff;margin:0 calc(-1*max(16px,env(safe-area-inset-left)));padding:calc(env(safe-area-inset-top) + 22px) max(16px,env(safe-area-inset-left)) 22px}
-header .in{max-width:760px;margin:0 auto;display:grid;gap:12px}
-header small{font-weight:600;opacity:.85;font-size:14px}
-h1{font-size:clamp(30px,8vw,46px);font-weight:800}
-.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
-.stats div{background:rgba(255,255,255,.14);border-radius:12px;padding:10px}
-.stats b{display:block;font:800 22px Archivo,sans-serif}.stats span{font-size:13px;opacity:.9}
-nav{position:sticky;top:0;z-index:5;background:var(--bg);display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;
-  padding:calc(env(safe-area-inset-top) + 10px) 0 10px;border-bottom:1px solid var(--line);margin-bottom:18px}
+html{scroll-padding-top:64px;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 var(--t2)/1.45 var(--sans);overflow-x:clip;
+  padding:0 max(var(--s2),env(safe-area-inset-right)) var(--s4) max(var(--s2),env(safe-area-inset-left))}
+.wrap{max-width:680px;margin:0 auto}
+h1,h2,h3{font-family:var(--serif);font-weight:500;margin:0;line-height:1.1;letter-spacing:-.01em}
+h1{font-size:var(--t4)}h2{font-size:var(--t3)}h3{font-size:var(--t2);font-family:var(--sans);font-weight:600;letter-spacing:0}
+p{margin:0}a{color:var(--tomato)}
+.soft{color:var(--soft)}.small{font-size:var(--t1)}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+:focus-visible{outline:2px solid var(--tomato);outline-offset:2px;border-radius:4px}
+
+header{padding:calc(env(safe-area-inset-top) + var(--s4)) 0 var(--s2);display:grid;gap:var(--s1)}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);display:flex;gap:var(--s3);overflow-x:auto;scrollbar-width:none;
+  padding-top:env(safe-area-inset-top);border-bottom:1px solid var(--rule);margin-bottom:var(--s3)}
 nav::-webkit-scrollbar{display:none}
-nav a{flex:none;text-decoration:none;color:var(--soft);font-weight:700;font-size:15px;padding:10px 12px;border-radius:999px;min-height:44px;display:flex;align-items:center}
-nav a[aria-current=page]{background:var(--ink);color:var(--bg)}
-section{display:grid;gap:16px}section[hidden]{display:none}
-.note{background:var(--card);border-radius:12px;padding:12px 14px;font-size:15px}
-.note.warn{background:var(--redsoft)}
-.bar{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--soft)}
-.track{flex:1;height:8px;background:var(--card);border-radius:99px;overflow:hidden}.track i{display:block;height:100%;width:0;background:var(--ok);transition:width .2s}
-.grp h2{font-size:20px;padding:6px 0;border-bottom:2px solid var(--ink);display:flex;justify-content:space-between;align-items:baseline}
-.grp h2 small{font:500 13px Inter,sans-serif;color:var(--soft)}
-label.it{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:10px;padding:12px 0;border-bottom:1px solid var(--line);cursor:pointer;align-items:start}
-.it input{appearance:none;width:26px;height:26px;margin:0;border:2px solid var(--soft);border-radius:8px;display:grid;place-items:center;background:var(--bg)}
-.it input:checked{background:var(--ok);border-color:var(--ok)}
-.it input:checked::after{content:"";width:7px;height:13px;border:solid #fff;border-width:0 3px 3px 0;transform:rotate(45deg) translate(-1px,-1px)}
-.it input:focus-visible{outline:3px solid var(--red);outline-offset:2px}
-.it b{font-weight:600;display:block}.it em{font-style:normal;font-size:13px;color:var(--soft);display:block}
-.it .q{font-weight:700;text-align:right;white-space:nowrap}.it .q small{display:block;font-weight:500;font-size:13px;color:var(--soft)}
-.it.ing{grid-template-columns:30px minmax(0,1fr)}
-.it .amt{display:block;color:var(--red);font-weight:700;font-size:15px}
-.it.done b,.it.done .q,.it.done .amt{color:var(--soft);text-decoration:line-through}
-.seg{display:inline-flex;background:var(--card);border-radius:999px;padding:4px;gap:2px}
-.seg button{border:0;background:none;color:var(--soft);font:700 14px Inter,sans-serif;padding:9px 14px;border-radius:999px;min-height:40px;cursor:pointer}
-.seg button[aria-pressed=true]{background:var(--bg);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
-.row{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center}
-.btn{border:1px solid var(--line);background:none;color:var(--soft);font:600 14px Inter,sans-serif;padding:10px 14px;border-radius:10px;min-height:44px;cursor:pointer}
-.rnav{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none}.rnav a{flex:none;text-decoration:none;background:var(--card);color:var(--ink);font-weight:600;font-size:14px;padding:9px 13px;border-radius:999px}
-article{background:var(--card);border-radius:16px;padding:18px;display:grid;gap:12px}
-article h2{font-size:24px}
-.vid{display:inline-flex;align-items:center;gap:8px;background:var(--red);color:#fff;text-decoration:none;font-weight:700;padding:10px 16px;border-radius:999px;justify-self:start;min-height:44px}
-.chips{display:flex;flex-wrap:wrap;gap:6px}.chips span{background:var(--bg);border-radius:8px;padding:5px 9px;font-size:14px;font-weight:600}
-.chips .p{color:var(--ok)}
-article h3{font-size:17px;margin-top:4px}
-article label.it{padding:9px 0}
-ol.steps{margin:0;padding:0;list-style:none;counter-reset:s;display:grid}
-ol.steps label{display:grid;grid-template-columns:30px minmax(0,1fr);gap:10px;padding:9px 0;border-top:1px solid var(--line);cursor:pointer;counter-increment:s}
-ol.steps input{display:none}
-ol.steps label::before{content:counter(s);width:26px;height:26px;border-radius:50%;background:var(--ink);color:var(--bg);font:700 13px/26px Inter,sans-serif;text-align:center}
-ol.steps label:has(input:checked){color:var(--soft);text-decoration:line-through}
-ol.steps label:has(input:checked)::before{content:"✓";background:var(--ok)}
-.mac{display:grid;gap:14px}
-.mrow{display:grid;gap:6px}.mrow .top{display:flex;justify-content:space-between;gap:10px;font-weight:700}
-.mrow .top span{color:var(--soft);font-weight:500;font-size:14px}
-.mbar{display:flex;height:14px;border-radius:99px;overflow:hidden;background:var(--line)}
-.mbar i{display:block;height:100%}.P{background:var(--ok)}.C{background:var(--yel)}.F{background:var(--red)}
-.key{display:flex;gap:14px;font-size:13px;color:var(--soft)}.key i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
-.big{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;text-align:center}
-.big div{background:var(--bg);border-radius:10px;padding:8px 4px}.big b{display:block;font:800 20px Archivo,sans-serif}.big span{font-size:12px;color:var(--soft)}
-table{width:100%;border-collapse:collapse;font-size:15px}td,th{padding:9px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
-th{font-size:13px;color:var(--soft);font-weight:600}td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
-tfoot td{font-weight:800;border-bottom:0}
-.cook label.it{grid-template-columns:30px 64px minmax(0,1fr)}
-.cook .t{font-weight:700;color:var(--red);font-size:14px;padding-top:3px}
-footer{margin-top:30px;color:var(--soft);font-size:13px}
+nav a{flex:none;text-decoration:none;color:var(--soft);font-weight:500;font-size:var(--t2);padding:var(--s2) 0 calc(var(--s2) - 2px);border-bottom:2px solid transparent}
+nav a[aria-current=page]{color:var(--ink);border-color:var(--ink)}
+section{display:grid;gap:var(--s3)}section[hidden]{display:none}
+.progress{height:2px;background:var(--rule);margin-top:calc(-1*var(--s3));margin-bottom:var(--s1)}
+.progress i{display:block;height:100%;background:var(--basil);width:0;transition:width .25s}
+
+/* a thumbnail: same tile, same crop, for every ingredient */
+.ph{flex:none;width:52px;height:52px;border-radius:var(--r);background:var(--tile);overflow:hidden;display:grid;place-items:center}
+.ph img{width:100%;height:100%;object-fit:cover;display:block}
+.ph.sm{width:40px;height:40px;border-radius:10px}
+.ph b{font:500 var(--t2) var(--serif);color:#8a8174}
+
+/* a checklist row */
+.row{display:flex;align-items:center;gap:var(--s2);padding:var(--s1) 0;min-height:64px}
+.row+.row,.row+.more+.row{border-top:1px solid var(--rule)}
+.tick{flex:none;width:26px;height:26px;border-radius:50%;border:1.5px solid var(--soft);display:grid;place-items:center}
+.row[aria-checked=true] .tick{background:var(--basil);border-color:var(--basil)}
+.row[aria-checked=true] .tick::after{content:"";width:6px;height:11px;border:solid var(--bg);border-width:0 2px 2px 0;transform:translateY(-1px) rotate(45deg)}
+.row[aria-checked=true] .txt b{color:var(--soft);text-decoration:line-through;text-decoration-thickness:1px}
+.row[aria-checked=true] .ph{opacity:.45}
+.hit{display:flex;align-items:center;gap:var(--s2);flex:1;text-align:left;min-height:48px}
+.txt{flex:1;display:grid}
+.txt b{font-weight:500}
+.txt span{font-size:var(--t1);color:var(--soft)}
+.info{flex:none;width:44px;height:44px;display:grid;place-items:center;color:var(--soft);font-size:var(--t3);line-height:1}
+.info[aria-expanded=true]{color:var(--ink)}
+.more{font-size:var(--t1);color:var(--soft);padding:0 0 var(--s2) calc(26px + 52px + 2*var(--s2))}
+.more[hidden]{display:none}
+.more p+p{margin-top:4px}
+.aisle{display:flex;justify-content:space-between;align-items:baseline;margin-top:var(--s2)}
+.aisle h2 small{font:400 var(--t1) var(--sans);color:var(--soft)}
+
+/* recipes */
+.toc{display:flex;gap:var(--s2);overflow-x:auto;scrollbar-width:none;scroll-snap-type:x mandatory;scroll-padding-inline:var(--s2);margin:0 calc(-1*var(--s2));padding:0 var(--s2)}
+.toc::-webkit-scrollbar{display:none}
+.toc a{flex:none;width:150px;scroll-snap-align:start;text-decoration:none;color:var(--ink);display:grid;gap:var(--s1);font-size:var(--t1);font-weight:500;line-height:1.3}
+.cover{aspect-ratio:4/3;border-radius:var(--r);background:var(--tile) center/cover;overflow:hidden;display:grid;grid-template-columns:repeat(3,1fr)}
+.cover img{width:100%;height:100%;object-fit:cover}
+article{display:grid;gap:var(--s2);padding-top:var(--s3);border-top:1px solid var(--rule)}
+article .hero{aspect-ratio:16/10;border-radius:var(--r)}
+.meta{font-size:var(--t1);color:var(--soft)}
+.watch{font-weight:500;text-decoration:none;font-size:var(--t1)}
+.ol{counter-reset:s}
+.ol .row{align-items:flex-start;min-height:0;padding:var(--s2) 0}
+.ol .tick{counter-increment:s;font:600 var(--t1) var(--sans);color:var(--soft);margin-top:-1px}
+.ol .tick::before{content:counter(s)}
+.ol .row[aria-checked=true] .tick::before{content:none}
+.ol .row[aria-checked=true] .txt{color:var(--soft)}
+.ing .row{min-height:52px;padding:6px 0}
+
+/* numbers */
+.big{font:500 var(--t4)/1 var(--serif)}
+.stat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--s2)}
+.stat div{display:grid;gap:4px}
+table{width:100%;border-collapse:collapse;font-size:var(--t1)}
+td,th{padding:var(--s1) 0;border-bottom:1px solid var(--rule);text-align:left;font-weight:400;vertical-align:top}
+th{color:var(--soft)}td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;padding-left:var(--s2)}
+tr:last-child td{border-bottom:0}
+details summary{cursor:pointer;font-weight:500;padding:var(--s1) 0;list-style:none}
+details summary::-webkit-details-marker{display:none}
+details summary::after{content:" +";color:var(--soft)}details[open] summary::after{content:" −"}
+.mac{display:grid;gap:4px}
+.bar{display:flex;height:6px;border-radius:3px;overflow:hidden;background:var(--rule)}
+.bar i:nth-child(1){background:var(--basil)}.bar i:nth-child(2){background:var(--soft);opacity:.5}.bar i:nth-child(3){background:var(--tomato)}
+.time{flex:none;width:52px;font-size:var(--t1);color:var(--soft);font-variant-numeric:tabular-nums;padding-top:2px}
+footer{margin-top:var(--s4);font-size:var(--t1);color:var(--soft);display:grid;gap:var(--s1)}
+footer a{color:var(--soft)}
+@media (min-width:760px){body{padding-left:var(--s4);padding-right:var(--s4)}.toc{margin:0;padding:0}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
-<header><div class="in">
-  <small id="when"></small>
-  <h1 id="title">Meal prep</h1>
-  <div class="stats" id="stats"></div>
-</div></header>
 <div class="wrap">
+<header>
+  <p class="small soft" id="when"></p>
+  <h1 id="title"></h1>
+  <p class="soft" id="sum"></p>
+</header>
 <nav aria-label="Sections">
-  <a href="#shop">Shop</a><a href="#recipes">Recipes</a><a href="#macros">Macros</a><a href="#cost">Cost</a><a href="#cook">Cook</a>
+  <a href="#shop">Shop</a><a href="#recipes">Recipes</a><a href="#cook">Cook</a><a href="#macros">Macros</a><a href="#cost">Cost</a>
 </nav>
+<div class="progress" id="prog" aria-hidden="true"><i></i></div>
 <section id="v-shop"></section>
 <section id="v-recipes" hidden></section>
+<section id="v-cook" hidden></section>
 <section id="v-macros" hidden></section>
 <section id="v-cost" hidden></section>
-<section id="v-cook" hidden></section>
 <footer id="foot"></footer>
 </div>
 
 <script>
 {
-/* ======== THE CURRENT PLAN (edit this block for the next prep) ======== */
-const PLAN={id:'2026-12-17',when:'Plan of Dec 17, 2026 · Central Market Lovers Lane',title:'Egg bake, taco beef, Boursin pasta + pumpkin bread',
-  store:'Central Market · 5750 E Lovers Ln, Dallas',priced:'Prices from centralmarket.com on Dec 17, 2026. Estimates where marked.'};
-const R=[
- {id:'taco',name:'Taco Beef & Sweet Potato',makes:5,unit:'bowls',kcal:540,p:51,c:49,f:15,video:'',src:'Your recipe (master file)',
-  note:'Central Market has no 96/4 beef, so this uses 93/7 (adds ~40 kcal a bowl vs the 96/4 version).',
-  ing:[['1,000 g (2.2 lb)','93/7 ground beef'],['1,000 g (2.2 lb) · ~4 medium (~250 g each)','sweet potato, diced ¾ in'],['375 g · 2½ medium (~150 g each)','yellow onion, diced'],
-   ['2 tbsp + 2 tsp + 1½ tsp','chili powder, cumin, smoked paprika'],['1 tsp each','garlic powder, onion powder, oregano'],['1½ tsp + ½ tsp','salt, pepper'],['⅓ cup','water'],
-   ['250 g · 1 cup','nonfat Greek yogurt (sauce)'],['1–2 peppers (~20 g) + 1 tbsp adobo','chipotles in adobo, minced (sauce)'],['1 lime (~65 g, ~2 tbsp juice)','lime, juiced (sauce)'],['½ tsp · ¼ tsp · ½ tsp','garlic powder, cumin, salt (sauce)']],
-  steps:['Roast sweet potatoes at 425°F, 25–30 min, flip halfway (spray, salt, ½ tsp cumin, ½ tsp chili powder).','Cook onion 3–4 min, add beef and break it up, 6–8 min.',
-   'Add the seasoning + water, simmer 2–3 min until coated.','Stir the sauce together: yogurt, chipotle, lime, garlic powder, cumin, salt. Taste.','Portion 5 bowls; sauce in 2 oz side cups.']},
- {id:'bake',name:'Crispy Potato Breakfast Bake',makes:6,unit:'squares',kcal:558,p:57,c:35,f:20,video:'https://www.youtube.com/shorts/fI1C5GtoJ2U',src:'FeastRecipes',
-  note:'His recipe + 450 g more potato. Amounts he doesn\'t say were back-solved from his macros; times are mine. Using 93/7 beef + part-skim mozzarella (what CM has).',
-  ing:[['1,200 g (2.6 lb) · ~40 baby potatoes (~30 g each)','baby potatoes'],['6 large (~300 g)','whole eggs'],['2 cups (~485 g)','liquid egg whites'],['907 g (2 lb)','93/7 ground beef'],
-   ['2 tsp sage, 1 tsp thyme, 1 tsp fennel (crushed)','sausage seasoning'],['1 tsp garlic powder, 1 tsp smoked paprika, ½ tsp chili flakes','sausage seasoning'],['1½ tsp salt, 1 tsp pepper','sausage seasoning'],
-   ['150 g · 1 cup (~10 tomatoes)','cherry tomatoes, halved'],['113 g (4 oz) · 1 cup','shredded part-skim mozzarella, rinsed'],['30 g · ⅓ cup finely grated','Parmigiano Reggiano, grated'],['~3 stalks (~45 g)','green onions']],
-  steps:['Boil the potatoes in salted water until fork-tender, 12–15 min. Drain.','Spray a deep 9×13, mash the potatoes flat into a crust. Spray, salt, pepper.',
-   'Bake 425°F until golden and crisp, 25–30 min.','Brown the beef with the sausage seasoning.','Whisk eggs + whites, pour over the crust. Add the beef and tomatoes.',
-   'Rinse the cheese in a strainer, squeeze dry, sprinkle on; thin layer of parm.','Bake uncovered at 375°F until the center is set (160°F), 25–35 min. Rest 10 min, green onions, cut 6.']},
- {id:'pasta',name:'Tomato Basil Boursin Chicken Pasta',makes:6,unit:'meals',kcal:544,p:54,c:34,f:20,video:'https://www.youtube.com/shorts/tzBxTYoldjA',src:'Adam Wolfe',
-  note:'His recipe with 2.5 lb chicken (was 2) and the full Boursin block.',
-  ing:[['227 g (8 oz) dry','pasta nests (Rummo egg nest fettuccine)'],['1,134 g (2.5 lb) · ~4 breasts','chicken breast, diced'],['150 g (5.2 oz) · 1 block','Boursin Garlic & Fine Herbs'],['340 g (12 oz) · ~25 tomatoes','cherry tomatoes, halved'],
-   ['~150 g · 1 medium (baseball size)','red onion, diced'],['~15 g · 3 cloves','garlic, thinly sliced'],['~30 g · 1 big handful','fresh spinach'],['48 g · 3 tbsp','tomato paste'],['13 g · 1 tbsp','olive oil'],['600 ml · 2½ cups + a splash','chicken broth'],
-   ['50 g · ½ cup finely grated','Parmigiano Reggiano, grated'],['zest of 1 (~100 g lemon)','lemon'],['~10 g · a small handful of leaves','fresh basil'],
-   ['2 tsp oregano, 1 tsp basil, 1 tsp parsley','pasta seasoning'],['1 tsp garlic powder, ½ tsp chili flakes, ½ tsp salt, ½ tsp pepper','pasta seasoning'],
-   ['2 tsp garlic powder, 2 tsp Italian seasoning, 1 tsp paprika, 1 tsp salt, ½ tsp pepper','chicken seasoning']],
-  steps:['Oven 400°F. Boursin in the center of a 9×13; uncooked pasta nests around it.','Tomatoes, onion, garlic, spinach around the nests. Add tomato paste, seasoning, lemon zest, oil. Pour the broth over.',
-   'Foil tight, bake 40 min until the pasta is tender. Stir halfway; add broth if dry.','Meanwhile season and cook the chicken to 165°F.','Stir into a creamy sauce, add chicken + parm, top with basil, divide into 6.']},
- {id:'bread',name:'Chocolate Chip Protein Pumpkin Bread',makes:6,unit:'slices',kcal:306,p:18,c:36,f:10,video:'https://www.youtube.com/shorts/ibHE93PQ4W8',src:'Adam Wolfe',snack:true,
-  note:'Snack, not a meal. His recipe + ⅓ cup mini chocolate chips, and whole milk instead of almond milk. Whipped butter instead of light butter (CM doesn\'t list light).',
-  ing:[['188 g · 1½ cups','all-purpose flour'],['~60 g · 2 scoops','vanilla whey protein'],['3 large (~150 g)','large eggs'],['245 g · 1 cup (⅔ of the can)','pumpkin purée'],['170 g · ¾ cup','fat-free cottage cheese, blended'],
-   ['80 ml · ⅓ cup','whole milk'],['60 ml · ¼ cup','sugar-free maple syrup'],['~20 g · 2 tbsp','whipped butter, melted'],['2 tsp · ½ tsp','baking powder · baking soda'],
-   ['2 tsp · 1 tsp · ¼ tsp','pumpkin pie spice · vanilla · salt'],['⅓ cup (~55 g) + a few','mini chocolate chips']],
-  steps:['Oven 350°F. Line a 9×5 loaf pan with parchment.','Whisk the wet: eggs, pumpkin, blended cottage cheese, milk, butter, syrup, vanilla.',
-   'Whisk the dry: flour, protein, baking powder, soda, spice, salt. Toss the chips in the dry (keeps them from sinking).','Fold wet into dry until just combined. Into the pan, press a few chips on top.',
-   'Bake ~50 min (check at 40; foil if browning). Cool 15–20 min in the pan, cut 6.']}
-];
-// aisle, product (what to grab at CM), qty to buy, est. cost, unit price, used for, note, optional?
-const S=[
- ['Meat','CM Natural Angus 93% Extra Lean Ground Beef','4.2 lb · 1.9 kg',37.76,'$8.99/lb','Taco + Bake','Leanest they have'],
- ['Meat','CM Air-Chilled Boneless Skinless Chicken Breast','2.5 lb · 1.13 kg (~4 breasts)',19.00,'~$7.50/lb','Pasta','Estimate; priced by pack'],
- ['Produce','Sweet potatoes','4 medium · ~1.1 kg',3.52,'$0.88 ea','Taco',''],
- ['Produce',"Melissa's Baby Medley Potatoes, 24 oz",'2 bags · 1.36 kg',11.96,'$5.98','Bake',''],
- ['Produce','Yellow onions','3 medium · ~450 g',1.62,'$0.54 ea','Taco',''],
- ['Produce','Red onion','1 medium · ~150 g',1.26,'$1.26','Pasta',''],
- ['Produce','On-the-vine cherry tomatoes','~1.2 lb · 500 g',5.99,'$4.99/lb','Bake + Pasta',''],
- ['Produce','H-E-B Organics Baby Spinach, 5 oz','1',3.14,'$3.14','Pasta',''],
- ['Produce','Fresh basil','1 bunch · ~30 g',2.68,'$2.68','Pasta',''],
- ['Produce','Green onions','1 bunch · ~100 g',0.69,'$0.69','Bake',''],
- ['Produce','Garlic','1 head · 3 cloves used',0.99,'$0.99','Pasta',''],
- ['Produce','Lemon','1 medium · ~100 g',1.35,'$1.35','Pasta',''],
- ['Produce','Lime','1 · ~65 g',0.98,'$0.98','Taco sauce',''],
- ['Dairy & eggs','H-E-B Cage Free Large Eggs, 12 ct','1 dozen',2.86,'$2.86','Bake + Bread',''],
- ['Dairy & eggs','Bob Evans Liquid Egg Whites, 32 oz','1',5.87,'$5.87','Bake','Cheaper than the 16 oz'],
- ['Dairy & eggs','Boursin Garlic & Fine Herbs, 5.2 oz','1',5.98,'$5.98','Pasta','Cheese case'],
- ['Dairy & eggs','La Traversetolese Parmigiano Reggiano wedge','1 wedge · need ~80 g (3 oz)',11.99,'$11.99','Bake + Pasta','Cheese counter; or have them cut ~4 oz. Grate it yourself'],
- ['Dairy & eggs','H-E-B Part-Skim Mozzarella, shredded','1 bag',2.98,'$2.98','Bake','No reduced-fat shreds listed'],
- ['Dairy & eggs','H-E-B 17g Protein Nonfat Plain Greek Yogurt','1 tub',4.88,'$4.88','Taco sauce',''],
- ['Dairy & eggs','Glenisk Fat Free Cottage Cheese, 11.3 oz','1',6.79,'$6.79','Bread',''],
- ['Dairy & eggs','Land O Lakes Whipped Butter, 8 oz','1',3.94,'$3.94','Bread','No light butter listed'],
- ['Dairy & eggs','H-E-B Whole Milk, ½ gal','1',2.04,'$2.04','Bread (⅓ cup)',''],
- ['Pantry','Rummo Egg Nest Fettuccine, 8.8 oz','1',4.79,'$4.79','Pasta','The "nests"'],
- ['Pantry','CM Organics Chicken Broth, 32 oz','1',2.48,'$2.48','Pasta',''],
- ['Pantry','H-E-B Tomato Paste, 6 oz','1',0.92,'$0.92','Pasta',''],
- ['Pantry','La Costeña Chipotle Peppers in Adobo','1 can',1.99,'$1.99','Taco sauce',''],
- ['Pantry','H-E-B Organics 100% Pure Pumpkin, 15 oz','1 can',2.48,'$2.48','Bread','Not pie filling'],
- ['Pantry','Maple Grove Sugar Free Syrup','1',2.48,'$2.48','Bread',''],
- ['Pantry','Ghirardelli Mini Semi-Sweet Chips','1 bag',6.99,'$6.99','Bread',"Lily's no-sugar: $7.98"],
- ['Pantry','H-E-B Organics All Purpose Flour, 2 lb','1',2.87,'$2.87','Bread','Skip if you have flour',1],
- ['Pantry','CM Whey Protein, Vanilla','1',32.37,'$32.37','Bread','Skip if you have protein',1],
- ['Check at home','Spices: chili powder, cumin, smoked paprika, paprika, garlic & onion powder, oregano, basil, parsley, Italian seasoning, sage, thyme, fennel seed, chili flakes, pumpkin pie spice','',0,'','All','Buy only what\'s missing'],
- ['Check at home','Olive oil, cooking spray, salt, pepper, baking powder, baking soda, vanilla','',0,'','All',''],
- ['Check at home','Foil, parchment, two 9×13 dishes, 9×5 loaf pan, ~17 containers + 2 oz sauce cups','',0,'','All','']
-];
-// what each batch uses (dollars), for cost per meal
-const USE={taco:19.78+3.52+1.62+4.88+1.99+0.98, bake:17.98+1.91+5.87+11.96+2.0+2.98+1.59+0.69, pasta:19.0+5.98+4.79+3.99+1.26+3.14+2.68+0.99+1.35+2.48+0.92+2.64, bread:0.95+2.48+6.79+2.04+2.48+3.94+6.99+1.4+2.5};
-const COOK=[['0:00','Potatoes on to boil. Oven 425°F. Dice sweet potatoes + onions.'],['0:10','Sweet potatoes in (25–30 min).'],
- ['0:20','Drain baby potatoes, mash into crust #1, in the oven (25–30 min).'],['0:25','Brown 2 lb beef with sausage seasoning; set aside. Same pan: taco beef + onions + seasoning.'],
- ['0:50','Crust out → eggs, beef, tomatoes, cheese, parm → back in at 375°F (25–35 min).'],['0:55','Assemble pasta dish #2 (Boursin, nests, veg, broth), foil, in at 400°F for 40 min. Cook the pasta chicken.'],
- ['1:20','Stir the chipotle sauce. Mix the bread batter.'],['1:35','Pasta out, stir in chicken + parm. Bread in at 350°F (~50 min).'],
- ['1:45','Portion: taco 5, cut bake 6, pasta 6. Cool lids-off 30 min.'],['2:25','Bread out, cool 15–20 in the pan, cut 6.'],
- ['End','Fridge 3–4 days. Freeze what you won\'t eat by then (bake squares + pasta freeze best).']];
-/* ======== end of plan ======== */
+/* ==================== THE CURRENT PLAN ====================
+   Shaped like schema.org/Recipe. Every checklist item has a permanent id; never reuse or renumber ids.
+   New prep: replace this block and give PLAN.id a new value (that starts a fresh checklist). */
+const PLAN={
+ id:'2026-12-17',
+ name:'Egg bake, taco beef, Boursin pasta & pumpkin bread',
+ when:'Dec 17, 2026', store:'Central Market, Lovers Lane', storeAddress:'5750 E Lovers Ln, Dallas',
+ priced:'Prices from centralmarket.com on Dec 17, 2026.',
+ recipes:[
+ {'@type':'Recipe',id:'taco',name:'Taco Beef & Sweet Potato',author:'Your recipe',video:'',cover:['beef','sweetpotato','onion'],
+  recipeYield:{n:5,unit:'bowls'},nutrition:{calories:540,proteinContent:51,carbohydrateContent:49,fatContent:15},
+  note:'Central Market has no 96/4 beef, so this uses 93/7 (about 40 kcal more a bowl).',
+  recipeIngredient:[
+   {id:'taco.beef',img:'beef',item:'93/7 ground beef',amount:'1,000 g'},
+   {id:'taco.sweetpotato',img:'sweetpotato',item:'Sweet potato, diced ¾ in',amount:'1,000 g · about 4 medium'},
+   {id:'taco.onion',img:'onion',item:'Yellow onion, diced',amount:'375 g · 2½ medium'},
+   {id:'taco.spice1',item:'Chili powder · cumin · smoked paprika',amount:'2 tbsp · 2 tsp · 1½ tsp'},
+   {id:'taco.spice2',item:'Garlic powder · onion powder · oregano',amount:'1 tsp each'},
+   {id:'taco.salt',item:'Salt · pepper',amount:'1½ tsp · ½ tsp'},
+   {id:'taco.water',item:'Water',amount:'⅓ cup · 80 ml'},
+   {id:'taco.yogurt',img:'yogurt',item:'Nonfat Greek yogurt (sauce)',amount:'250 g · 1 cup'},
+   {id:'taco.chipotle',img:'chipotle',item:'Chipotles in adobo, minced (sauce)',amount:'1–2 peppers · 20 g, + 1 tbsp adobo'},
+   {id:'taco.lime',img:'lime',item:'Lime juice (sauce)',amount:'1 lime · 2 tbsp'},
+   {id:'taco.sauceSpice',item:'Garlic powder · cumin · salt (sauce)',amount:'½ tsp · ¼ tsp · ½ tsp'}],
+  recipeInstructions:[
+   {id:'taco.st1',text:'Roast the sweet potatoes at 425°F for 25–30 min, flipping halfway. Spray, salt, ½ tsp cumin, ½ tsp chili powder.'},
+   {id:'taco.st2',text:'Cook the onion 3–4 min, add the beef and break it up, 6–8 min.'},
+   {id:'taco.st3',text:'Add the seasoning and water, simmer 2–3 min until coated.'},
+   {id:'taco.st4',text:'Stir the sauce together and taste.'},
+   {id:'taco.st5',text:'Portion 5 bowls; sauce in 2 oz side cups.'}]},
+ {'@type':'Recipe',id:'bake',name:'Crispy Potato Breakfast Bake',author:'FeastRecipes',video:'https://www.youtube.com/shorts/fI1C5GtoJ2U',
+  recipeYield:{n:6,unit:'squares'},nutrition:{calories:558,proteinContent:57,carbohydrateContent:35,fatContent:20},
+  note:'His recipe plus 450 g more potato. Amounts the video doesn’t give were worked back from his macros; times are mine. Uses 93/7 beef and part-skim mozzarella (what Central Market has).',
+  recipeIngredient:[
+   {id:'bake.potato',img:'babypotato',item:'Baby potatoes',amount:'1,200 g · about 40'},
+   {id:'bake.eggs',img:'eggs',item:'Whole eggs',amount:'6 large · 300 g'},
+   {id:'bake.whites',img:'eggwhite',item:'Liquid egg whites',amount:'2 cups · 485 g'},
+   {id:'bake.beef',img:'beef',item:'93/7 ground beef',amount:'907 g · 2 lb'},
+   {id:'bake.herbs',item:'Sage · thyme · crushed fennel',amount:'2 tsp · 1 tsp · 1 tsp'},
+   {id:'bake.spice',item:'Garlic powder · smoked paprika · chili flakes',amount:'1 tsp · 1 tsp · ½ tsp'},
+   {id:'bake.salt',item:'Salt · pepper',amount:'1½ tsp · 1 tsp'},
+   {id:'bake.tomato',img:'tomato',item:'Cherry tomatoes, halved',amount:'150 g · about 10'},
+   {id:'bake.mozz',img:'mozzarella',item:'Shredded part-skim mozzarella, rinsed',amount:'113 g · 1 cup'},
+   {id:'bake.parm',img:'parmesan',item:'Parmigiano Reggiano, finely grated',amount:'30 g · ⅓ cup'},
+   {id:'bake.scallion',img:'greenonion',item:'Green onions',amount:'45 g · 3 stalks'}],
+  recipeInstructions:[
+   {id:'bake.st1',text:'Boil the potatoes in salted water until fork-tender, 12–15 min. Drain.'},
+   {id:'bake.st2',text:'Spray a deep 9×13 and mash the potatoes flat into a crust. Spray, salt, pepper.'},
+   {id:'bake.st3',text:'Bake at 425°F until golden and crisp, 25–30 min.'},
+   {id:'bake.st4',text:'Brown the beef with the seasoning.'},
+   {id:'bake.st5',text:'Whisk the eggs and whites, pour over the crust, add the beef and tomatoes.'},
+   {id:'bake.st6',text:'Rinse the cheese in a strainer, squeeze it dry and scatter it over, then the parmesan.'},
+   {id:'bake.st7',text:'Bake uncovered at 375°F until the centre is set (160°F), 25–35 min. Rest 10 min, add green onions, cut 6.'}]},
+ {'@type':'Recipe',id:'pasta',name:'Tomato Basil Boursin Chicken Pasta',author:'Adam Wolfe',video:'https://www.youtube.com/shorts/tzBxTYoldjA',
+  recipeYield:{n:6,unit:'meals'},nutrition:{calories:544,proteinContent:54,carbohydrateContent:34,fatContent:20},
+  note:'His recipe with 2.5 lb chicken (was 2) and the whole Boursin block.',
+  recipeIngredient:[
+   {id:'pasta.nests',img:'pasta',item:'Pasta nests (Rummo egg fettuccine)',amount:'227 g dry · 8 oz'},
+   {id:'pasta.chicken',img:'chicken',item:'Chicken breast, diced',amount:'1,134 g · about 4 breasts'},
+   {id:'pasta.boursin',img:'boursin',item:'Boursin Garlic & Fine Herbs',amount:'150 g · 1 block'},
+   {id:'pasta.tomato',img:'tomato',item:'Cherry tomatoes, halved',amount:'340 g · about 25'},
+   {id:'pasta.redonion',img:'redonion',item:'Red onion, diced',amount:'150 g · 1 medium'},
+   {id:'pasta.garlic',img:'garlic',item:'Garlic, thinly sliced',amount:'15 g · 3 cloves'},
+   {id:'pasta.spinach',img:'spinach',item:'Fresh spinach',amount:'30 g · a big handful'},
+   {id:'pasta.paste',img:'tomatopaste',item:'Tomato paste',amount:'48 g · 3 tbsp'},
+   {id:'pasta.oil',item:'Olive oil',amount:'13 g · 1 tbsp'},
+   {id:'pasta.broth',img:'broth',item:'Chicken broth',amount:'600 ml · 2½ cups + a splash'},
+   {id:'pasta.parm',img:'parmesan',item:'Parmigiano Reggiano, finely grated',amount:'50 g · ½ cup'},
+   {id:'pasta.lemon',img:'lemon',item:'Lemon zest',amount:'1 lemon'},
+   {id:'pasta.basil',img:'basil',item:'Fresh basil',amount:'10 g · a small handful'},
+   {id:'pasta.herbs',item:'Oregano · basil · parsley (dried)',amount:'2 tsp · 1 tsp · 1 tsp'},
+   {id:'pasta.spice',item:'Garlic powder · chili flakes · salt · pepper',amount:'1 tsp · ½ tsp · ½ tsp · ½ tsp'},
+   {id:'pasta.chickenSpice',item:'For the chicken: garlic powder · Italian seasoning · paprika · salt · pepper',amount:'2 tsp · 2 tsp · 1 tsp · 1 tsp · ½ tsp'}],
+  recipeInstructions:[
+   {id:'pasta.st1',text:'Oven 400°F. Boursin in the centre of a 9×13, dry pasta nests around it.'},
+   {id:'pasta.st2',text:'Tomatoes, onion, garlic and spinach around the nests. Add the tomato paste, seasoning, lemon zest and oil. Pour the broth over.'},
+   {id:'pasta.st3',text:'Cover tightly with foil and bake 40 min until the pasta is tender. Stir halfway; add broth if dry.'},
+   {id:'pasta.st4',text:'Meanwhile season the chicken and cook it to 165°F.'},
+   {id:'pasta.st5',text:'Stir into a creamy sauce, add the chicken and parmesan, top with basil, divide into 6.'}]},
+ {'@type':'Recipe',id:'bread',name:'Chocolate Chip Protein Pumpkin Bread',author:'Adam Wolfe',video:'https://www.youtube.com/shorts/ibHE93PQ4W8',snack:true,
+  recipeYield:{n:6,unit:'slices'},nutrition:{calories:306,proteinContent:18,carbohydrateContent:36,fatContent:10},
+  note:'A snack, not a meal. His recipe plus ⅓ cup mini chocolate chips, with whole milk instead of almond milk and whipped butter instead of light butter.',
+  recipeIngredient:[
+   {id:'bread.flour',img:'flour',item:'All-purpose flour',amount:'188 g · 1½ cups'},
+   {id:'bread.whey',img:'whey',item:'Vanilla whey protein',amount:'60 g · 2 scoops'},
+   {id:'bread.eggs',img:'eggs',item:'Large eggs',amount:'3 · 150 g'},
+   {id:'bread.pumpkin',item:'Pumpkin purée',amount:'245 g · 1 cup'},
+   {id:'bread.cottage',img:'cottage',item:'Fat-free cottage cheese, blended',amount:'170 g · ¾ cup'},
+   {id:'bread.milk',img:'milk',item:'Whole milk',amount:'80 ml · ⅓ cup'},
+   {id:'bread.syrup',img:'syrup',item:'Sugar-free maple syrup',amount:'60 ml · ¼ cup'},
+   {id:'bread.butter',img:'butter',item:'Whipped butter, melted',amount:'20 g · 2 tbsp'},
+   {id:'bread.leaven',item:'Baking powder · baking soda',amount:'2 tsp · ½ tsp'},
+   {id:'bread.spice',item:'Pumpkin pie spice · vanilla · salt',amount:'2 tsp · 1 tsp · ¼ tsp'},
+   {id:'bread.chips',img:'chips',item:'Mini chocolate chips',amount:'55 g · ⅓ cup, plus a few'}],
+  recipeInstructions:[
+   {id:'bread.st1',text:'Oven 350°F. Line a 9×5 loaf pan with parchment.'},
+   {id:'bread.st2',text:'Whisk the wet: eggs, pumpkin, blended cottage cheese, milk, butter, syrup, vanilla.'},
+   {id:'bread.st3',text:'Whisk the dry: flour, protein, baking powder, soda, spice, salt. Toss the chips in the dry so they don’t sink.'},
+   {id:'bread.st4',text:'Fold wet into dry until just combined. Into the pan; press a few chips on top.'},
+   {id:'bread.st5',text:'Bake about 50 min (check at 40; foil if browning). Cool 15–20 min in the pan, cut 6.'}]}
+ ],
+ // what to buy, by aisle. name = what to look for; label = the store's exact listing (shown on tap)
+ shop:[
+  {id:'shop.beef',aisle:'Meat',img:'beef',name:'93% lean ground beef',amount:'1.9 kg · 4.2 lb',label:'CM Natural Angus 93% Extra Lean Ground Beef',price:'$8.99/lb',cost:37.76,for:'Taco, bake',note:'The leanest they list; there is no 96/4.'},
+  {id:'shop.chicken',aisle:'Meat',img:'chicken',name:'Chicken breast',amount:'1.13 kg · 2.5 lb · about 4',label:'CM Air-Chilled Boneless Skinless Chicken Breast',price:'about $7.50/lb',cost:19.00,for:'Pasta',note:'Priced by the pack, so the cost is an estimate.'},
+  {id:'shop.sweetpotato',aisle:'Produce',img:'sweetpotato',name:'Sweet potatoes',amount:'1.1 kg · 4 medium',price:'$0.88 each',cost:3.52,for:'Taco'},
+  {id:'shop.babypotato',aisle:'Produce',img:'babypotato',name:'Baby potatoes',amount:'1.36 kg · 2 bags',label:"Melissa's Baby Medley Potatoes, 24 oz",price:'$5.98',cost:11.96,for:'Bake'},
+  {id:'shop.onion',aisle:'Produce',img:'onion',name:'Yellow onions',amount:'450 g · 3 medium',price:'$0.54 each',cost:1.62,for:'Taco'},
+  {id:'shop.redonion',aisle:'Produce',img:'redonion',name:'Red onion',amount:'150 g · 1 medium',price:'$1.26',cost:1.26,for:'Pasta'},
+  {id:'shop.tomato',aisle:'Produce',img:'tomato',name:'Cherry tomatoes',amount:'500 g · 1.2 lb',label:'On-the-vine cherry tomatoes',price:'$4.99/lb',cost:5.99,for:'Bake, pasta'},
+  {id:'shop.spinach',aisle:'Produce',img:'spinach',name:'Baby spinach',amount:'1 bag · 5 oz',label:'H-E-B Organics Fresh Baby Spinach, 5 oz',price:'$3.14',cost:3.14,for:'Pasta'},
+  {id:'shop.basil',aisle:'Produce',img:'basil',name:'Fresh basil',amount:'1 bunch · 30 g',price:'$2.68',cost:2.68,for:'Pasta'},
+  {id:'shop.greenonion',aisle:'Produce',img:'greenonion',name:'Green onions',amount:'1 bunch · 100 g',price:'$0.69',cost:0.69,for:'Bake'},
+  {id:'shop.garlic',aisle:'Produce',img:'garlic',name:'Garlic',amount:'1 head',price:'$0.99',cost:0.99,for:'Pasta'},
+  {id:'shop.lemon',aisle:'Produce',img:'lemon',name:'Lemon',amount:'1 medium · 100 g',price:'$1.35',cost:1.35,for:'Pasta'},
+  {id:'shop.lime',aisle:'Produce',img:'lime',name:'Lime',amount:'1 · 65 g',price:'$0.98',cost:0.98,for:'Taco sauce'},
+  {id:'shop.eggs',aisle:'Dairy & eggs',img:'eggs',name:'Large eggs',amount:'1 dozen',label:'H-E-B Grade AA Cage Free Large Eggs, 12 ct',price:'$2.86',cost:2.86,for:'Bake, bread'},
+  {id:'shop.eggwhite',aisle:'Dairy & eggs',img:'eggwhite',name:'Liquid egg whites',amount:'32 oz carton',label:'Bob Evans Liquid Egg Whites, 32 oz',price:'$5.87',cost:5.87,for:'Bake',note:'Cheaper than the 16 oz.'},
+  {id:'shop.boursin',aisle:'Dairy & eggs',img:'boursin',name:'Boursin Garlic & Fine Herbs',amount:'1 block · 150 g',price:'$5.98',cost:5.98,for:'Pasta',note:'In the cheese case.'},
+  {id:'shop.parmesan',aisle:'Dairy & eggs',img:'parmesan',name:'Parmigiano Reggiano wedge',amount:'need 80 g · 3 oz',label:'La Traversetolese Parmigiano Reggiano DOP',price:'$11.99',cost:11.99,for:'Bake, pasta',note:'Cheese counter; they can cut about 4 oz for less. Grate it yourself.'},
+  {id:'shop.mozzarella',aisle:'Dairy & eggs',img:'mozzarella',name:'Shredded part-skim mozzarella',amount:'8 oz bag',label:'H-E-B Low Moisture Part-Skim Mozzarella, shredded',price:'$2.98',cost:2.98,for:'Bake',note:'No reduced-fat shreds listed; this is the closest.'},
+  {id:'shop.yogurt',aisle:'Dairy & eggs',img:'yogurt',name:'Nonfat plain Greek yogurt',amount:'1 tub',label:'H-E-B 17g Protein Nonfat Greek Yogurt, Plain',price:'$4.88',cost:4.88,for:'Taco sauce'},
+  {id:'shop.cottage',aisle:'Dairy & eggs',img:'cottage',name:'Fat-free cottage cheese',amount:'11.3 oz',label:'Glenisk Natural Fat Free Cottage Cheese',price:'$6.79',cost:6.79,for:'Bread',note:'The only fat-free one listed.'},
+  {id:'shop.butter',aisle:'Dairy & eggs',img:'butter',name:'Whipped butter',amount:'8 oz tub',label:'Land O Lakes Whipped Salted Butter',price:'$3.94',cost:3.94,for:'Bread',note:'No light butter listed.'},
+  {id:'shop.milk',aisle:'Dairy & eggs',img:'milk',name:'Whole milk',amount:'½ gallon',label:'H-E-B Whole Milk, ½ gal',price:'$2.04',cost:2.04,for:'Bread'},
+  {id:'shop.pasta',aisle:'Pantry',img:'pasta',name:'Egg pasta nests',amount:'8.8 oz',label:'Rummo Egg Nest Fettuccine, 8.8 oz',price:'$4.79',cost:4.79,for:'Pasta'},
+  {id:'shop.broth',aisle:'Pantry',img:'broth',name:'Chicken broth',amount:'32 oz carton',label:'CM Organics Free Range Chicken Broth',price:'$2.48',cost:2.48,for:'Pasta'},
+  {id:'shop.tomatopaste',aisle:'Pantry',img:'tomatopaste',name:'Tomato paste',amount:'6 oz can',label:'H-E-B Tomato Paste',price:'$0.92',cost:0.92,for:'Pasta'},
+  {id:'shop.chipotle',aisle:'Pantry',img:'chipotle',name:'Chipotles in adobo',amount:'7 oz can',label:'La Costeña Chipotle Peppers in Adobo Sauce',price:'$1.99',cost:1.99,for:'Taco sauce'},
+  {id:'shop.pumpkin',aisle:'Pantry',name:'Pumpkin purée',amount:'15 oz can',label:'H-E-B Organics 100% Pure Pumpkin',price:'$2.48',cost:2.48,for:'Bread',note:'Not pie filling.'},
+  {id:'shop.syrup',aisle:'Pantry',img:'syrup',name:'Sugar-free maple syrup',amount:'12 oz',label:'Maple Grove Farms Sugar Free Syrup',price:'$2.48',cost:2.48,for:'Bread'},
+  {id:'shop.chips',aisle:'Pantry',img:'chips',name:'Mini chocolate chips',amount:'1 bag',label:'Ghirardelli Mini Semi-Sweet Chocolate Chips',price:'$6.99',cost:6.99,for:'Bread',note:"Lily's no-sugar-added: $7.98."},
+  {id:'shop.flour',aisle:'Pantry',img:'flour',name:'All-purpose flour',amount:'2 lb bag',label:'H-E-B Organics Unbleached All Purpose Flour',price:'$2.87',cost:2.87,for:'Bread',optional:'Skip if you have flour.'},
+  {id:'shop.whey',aisle:'Pantry',img:'whey',name:'Vanilla whey protein',amount:'1 tub',label:'CM Whey Protein Powder, Natural Vanilla',price:'$32.37',cost:32.37,for:'Bread',optional:'Skip if you have protein powder.'},
+  {id:'shop.spices',aisle:'Check at home',name:'Spices',amount:'buy only what’s missing',note:'Chili powder, cumin, smoked paprika, paprika, garlic powder, onion powder, oregano, dried basil, parsley, Italian seasoning, sage, thyme, fennel seed, chili flakes, pumpkin pie spice.'},
+  {id:'shop.staples',aisle:'Check at home',name:'Staples',amount:'oil, spray, baking',note:'Olive oil, cooking spray, salt, pepper, baking powder, baking soda, vanilla.'},
+  {id:'shop.gear',aisle:'Check at home',name:'Gear',amount:'pans, foil, containers',note:'Two 9×13 dishes, a 9×5 loaf pan, foil, parchment, about 17 containers and 5 small sauce cups.'}
+ ],
+ // mise en place: everything done before the oven timeline starts
+ prep:[
+  {group:'Chop',items:[
+   {id:'prep.sweetpotato',img:'sweetpotato',text:'Dice the sweet potatoes, ¾ in',amount:'1,000 g'},
+   {id:'prep.onion',img:'onion',text:'Dice the yellow onions',amount:'375 g'},
+   {id:'prep.redonion',img:'redonion',text:'Dice the red onion',amount:'150 g'},
+   {id:'prep.garlic',img:'garlic',text:'Slice the garlic thinly',amount:'3 cloves'},
+   {id:'prep.tomato',img:'tomato',text:'Halve all the cherry tomatoes',amount:'150 g bake · 340 g pasta'},
+   {id:'prep.chicken',img:'chicken',text:'Dice the chicken',amount:'1,134 g'},
+   {id:'prep.scallion',img:'greenonion',text:'Slice the green onions',amount:'3 stalks'},
+   {id:'prep.parm',img:'parmesan',text:'Grate the parmesan',amount:'80 g'}]},
+  {group:'Measure',items:[
+   {id:'prep.tacoSpice',text:'Taco seasoning in a cup',amount:'see Taco'},
+   {id:'prep.sausageSpice',text:'Sausage seasoning in a cup',amount:'see Bake'},
+   {id:'prep.pastaSpice',text:'Pasta and chicken seasonings, two cups',amount:'see Pasta'},
+   {id:'prep.cottage',img:'cottage',text:'Blend the cottage cheese smooth',amount:'170 g'}]},
+  {group:'Set out',items:[
+   {id:'prep.pans',text:'Two 9×13 dishes sprayed, loaf pan lined',amount:''},
+   {id:'prep.pot',text:'Big pot of salted water on to boil',amount:''}]}
+ ],
+ timeline:[
+  {id:'t.boil',t:'0:00',text:'Baby potatoes into the boiling water. Oven to 425°F.'},
+  {id:'t.sweet',t:'0:10',text:'Sweet potatoes in the oven, 25–30 min.'},
+  {id:'t.crust',t:'0:20',text:'Drain the potatoes, mash into the first 9×13, into the oven, 25–30 min.'},
+  {id:'t.beef',t:'0:25',text:'Brown 2 lb beef with sausage seasoning; set aside. Same pan: taco beef, onions, seasoning.'},
+  {id:'t.bakeIn',t:'0:50',text:'Crust out. Eggs, beef, tomatoes, cheese, parmesan on; back in at 375°F, 25–35 min.'},
+  {id:'t.pastaIn',t:'0:55',text:'Build the pasta dish, foil it, in at 400°F for 40 min. Cook the chicken.'},
+  {id:'t.sauce',t:'1:20',text:'Stir the chipotle sauce. Mix the bread batter.'},
+  {id:'t.breadIn',t:'1:35',text:'Pasta out, stir in chicken and parmesan. Bread in at 350°F, about 50 min.'},
+  {id:'t.portion',t:'1:45',text:'Portion: 5 taco bowls, cut the bake into 6, 6 pasta. Cool with lids off 30 min.'},
+  {id:'t.breadOut',t:'2:25',text:'Bread out, cool 15–20 min in the pan, cut 6.'},
+  {id:'t.store',t:'End',text:'Fridge 3–4 days. Freeze what you won’t eat by then; the bake and pasta freeze best.'}
+ ],
+ // dollars each batch actually uses (for cost per meal)
+ use:{taco:32.77,bake:44.98,pasta:49.22,bread:29.66}
+};
+/* ==================== end of plan ==================== */
 
-const $=s=>document.querySelector(s), esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
-const KEY='mealprep_'+PLAN.id; let ck={}; try{ck=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
+/* Old checklist keys (before Dec 17 redesign) → permanent ids. Keep this so checks saved earlier still land on the right item. */
+const OLD={shop:['beef','chicken','sweetpotato','babypotato','onion','redonion','tomato','spinach','basil','greenonion','garlic','lemon','lime','eggs','eggwhite','boursin','parmesan','mozzarella','yogurt','cottage','butter','milk','pasta','broth','tomatopaste','chipotle','pumpkin','syrup','chips','flour','whey','spices','staples','gear'],
+  cook:['t.boil','t.sweet','t.crust','t.beef','t.bakeIn','t.pastaIn','t.sauce','t.breadIn','t.portion','t.breadOut','t.store'],
+  ingOld:{taco:11,bake:11,pasta:16,bread:11}};
+const migrate=o=>{const n={};let ch=false;
+  for(const [k,v] of Object.entries(o||{})){let m=null,x;
+    if((x=/^s(\d+)$/.exec(k))&&OLD.shop[+x[1]])m='shop.'+OLD.shop[+x[1]];
+    else if((x=/^c(\d+)$/.exec(k))&&OLD.cook[+x[1]])m=OLD.cook[+x[1]];
+    else if((x=/^(taco|bake|pasta|bread)i(\d+)$/.exec(k))){const r=PLAN.recipes.find(r=>r.id===x[1]);m=r&&r.recipeIngredient[+x[2]]&&r.recipeIngredient[+x[2]].id;}
+    else if((x=/^(taco|bake|pasta|bread)s(\d+)$/.exec(k)))m=x[1]+'.st'+(+x[2]+1);
+    if(m){ch=true;if(v)n[m]=true;} else if(v)n[k]=true;}
+  return {map:n,changed:ch};};
+
+const $=s=>document.querySelector(s), esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const KEY='mealprep_'+PLAN.id; let ck={};
+try{const raw=JSON.parse(localStorage.getItem(KEY)||'{}');const m=migrate(raw);ck=m.map;if(m.changed)localStorage.setItem(KEY,JSON.stringify(ck));}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(ck))}catch(e){}};
 const money=n=>'$'+n.toFixed(2);
-const meals=R.filter(r=>!r.snack), nMeals=meals.reduce((a,r)=>a+r.makes,0);
-const req=S.filter(s=>!s[7]&&s[3]), total=req.reduce((a,s)=>a+s[3],0), opt=S.filter(s=>s[7]).reduce((a,s)=>a+s[3],0);
-const avg=k=>Math.round(meals.reduce((a,r)=>a+r[k]*r.makes,0)/nMeals);
+const meals=PLAN.recipes.filter(r=>!r.snack), nMeals=meals.reduce((a,r)=>a+r.recipeYield.n,0);
+const avg=k=>Math.round(meals.reduce((a,r)=>a+r.nutrition[k]*r.recipeYield.n,0)/nMeals);
+const buy=PLAN.shop.filter(s=>s.cost&&!s.optional), total=buy.reduce((a,s)=>a+s.cost,0), opt=PLAN.shop.filter(s=>s.optional).reduce((a,s)=>a+s.cost,0);
+const IMG=k=>k?`<span class="ph"><img src="img/${esc(k)}.webp" alt="" loading="lazy" decoding="async" width="52" height="52" onerror="this.remove()"></span>`:`<span class="ph" aria-hidden="true"></span>`;
+const IMGs=k=>k?`<span class="ph sm"><img src="img/${esc(k)}.webp" alt="" loading="lazy" decoding="async" width="40" height="40" onerror="this.remove()"></span>`:`<span class="ph sm" aria-hidden="true"></span>`;
 
-$('#when').textContent=PLAN.when; $('#title').textContent=PLAN.title; document.title='Meal prep · '+PLAN.title;
-$('#stats').innerHTML=[[nMeals,'meals'],[avg('kcal'),'avg kcal'],[avg('p')+'g','avg protein'],['$'+Math.round(total),'to buy']].map(([b,s])=>`<div><b>${b}</b><span>${s}</span></div>`).join('');
+$('#when').textContent=`${PLAN.when} · ${PLAN.store}`; $('#title').textContent=PLAN.name; document.title='Meal prep · '+PLAN.name;
+$('#sum').textContent=`${nMeals} meals, about ${avg('calories')} kcal and ${avg('proteinContent')} g protein each · about $${Math.round(total)}`;
 
+/* one checklist row; extra = text shown on tap (progressive disclosure) */
+const row=(id,lead,title,sub,extra)=>`<div class="row" role="group" aria-checked="${!!ck[id]}" data-row="${esc(id)}">
+  <button class="hit" data-k="${esc(id)}" aria-pressed="${!!ck[id]}"><span class="tick" aria-hidden="true"></span>${lead}<span class="txt"><b>${esc(title)}</b>${sub?`<span>${esc(sub)}</span>`:''}</span></button>
+  ${extra?`<button class="info" data-more="${esc(id)}" aria-expanded="false" aria-label="Details">⌄</button>`:''}</div>${extra?`<div class="more" id="m-${esc(id)}" hidden>${extra}</div>`:''}`;
 
-const box=(id,inner,cls='it')=>`<label class="${cls}${ck[id]?' done':''}"><input type="checkbox" data-k="${id}"${ck[id]?' checked':''}>${inner}</label>`;
-
-let sort='aisle';
+function progress(){const ids=PLAN.shop.map(s=>s.id), d=ids.filter(i=>ck[i]).length;
+  $('#prog i').style.width=(location.hash.slice(1)||'shop')==='shop'?d/ids.length*100+'%':'0';}
 function shop(){
-  const groups={}; S.forEach((s,i)=>{const g=sort==='aisle'?s[0]:s[5]; (groups[g]=groups[g]||[]).push([s,i])});
-  const done=S.filter((s,i)=>ck['s'+i]).length;
-  $('#v-shop').innerHTML=`<div class="note">At <b>${esc(PLAN.store)}</b>. Product names are what the store's site lists, so you can match the label.</div>
-  <div class="row"><div class="seg"><button data-sort="aisle" aria-pressed="${sort==='aisle'}">By aisle</button><button data-sort="recipe" aria-pressed="${sort==='recipe'}">By recipe</button></div>
-  <div class="bar" style="flex:1;min-width:160px"><span>${done} of ${S.length}</span><div class="track"><i style="width:${done/S.length*100}%"></i></div></div></div>
-  ${Object.entries(groups).map(([g,L])=>`<div class="grp"><h2>${esc(g)}<small>${L.length}</small></h2>${L.map(([s,i])=>box('s'+i,`<span><b>${esc(s[1])}</b>${s[2]?`<span class="amt">${esc(s[2])}${s[4]?` <small style="color:var(--soft);font-weight:500">· ${esc(s[4])}</small>`:''}</span>`:''}<em>${esc(s[5])}${s[6]?' · '+esc(s[6]):''}</em></span>`,'it ing')).join('')}</div>`).join('')}
-  <button class="btn" id="clr">Uncheck the shopping list</button>`;
+  const A=[...new Set(PLAN.shop.map(s=>s.aisle))];
+  $('#v-shop').innerHTML=A.map(a=>{const L=PLAN.shop.filter(s=>s.aisle===a), left=L.filter(s=>!ck[s.id]).length;
+    return `<div><div class="aisle"><h2>${esc(a)}</h2><span class="small soft">${left?left+' left':'done'}</span></div>
+    ${L.map(s=>row(s.id,a==='Check at home'?'':IMG(s.img),s.name,s.amount,
+      [s.label&&`<p>Label: ${esc(s.label)}</p>`,s.price&&`<p>${esc(s.price)} · for ${esc(s.for)}</p>`,s.note&&`<p>${esc(s.note)}</p>`,s.optional&&`<p>${esc(s.optional)}</p>`].filter(Boolean).join(''))).join('')}</div>`}).join('')
+    +`<p class="small soft">${esc(PLAN.store)} · ${esc(PLAN.storeAddress)} &nbsp;·&nbsp; <button class="small" id="clr" style="color:var(--tomato)">Uncheck the list</button></p>`;
+  progress();
 }
+const cover=r=>r.video?`<span class="cover" style="background-image:url('https://i.ytimg.com/vi/${esc(r.video.split('/').pop())}/hqdefault.jpg')"></span>`
+  :`<span class="cover">${(r.cover||[]).map(k=>`<img src="img/${esc(k)}.webp" alt="" loading="lazy">`).join('')}</span>`;
 function recipes(){
-  $('#v-recipes').innerHTML=`<div class="rnav">${R.map(r=>`<a href="#r-${r.id}">${esc(r.name.split(' ').slice(0,2).join(' '))}</a>`).join('')}</div>`+R.map(r=>`<article id="r-${r.id}">
-   <h2>${esc(r.name)}</h2><p style="color:var(--soft)">${esc(r.src)} · makes ${r.makes} ${esc(r.unit)}${r.snack?' · snack':''}</p>
-   ${r.video?`<a class="vid" href="${esc(r.video)}" target="_blank" rel="noopener">▶ Watch the video</a>`:''}
-   <div class="chips"><span>${r.kcal} kcal</span><span class="p">${r.p}g protein</span><span>${r.c}g carbs</span><span>${r.f}g fat</span></div>
-   ${r.note?`<p class="note" style="background:var(--bg)">${esc(r.note)}</p>`:''}
-   <h3>Ingredients</h3><div>${r.ing.map((x,i)=>box(r.id+'i'+i,`<span><b>${esc(x[1])}</b><span class="amt">${esc(x[0])}</span></span>`,'it ing')).join('')}</div>
-   <h3>Steps</h3><ol class="steps">${r.steps.map((s,i)=>`<li><label><input type="checkbox" data-k="${r.id}s${i}"${ck[r.id+'s'+i]?' checked':''}><span>${esc(s)}</span></label></li>`).join('')}</ol></article>`).join('');
-}
-function macros(){
-  const row=r=>{const pc=r.p*4,cc=r.c*4,fc=r.f*9,t=pc+cc+fc;return `<div class="mrow"><div class="top">${esc(r.name)}<span>${r.makes} ${esc(r.unit)}</span></div>
-   <div class="big"><div><b>${r.kcal}</b><span>kcal</span></div><div><b style="color:var(--ok)">${r.p}g</b><span>protein</span></div><div><b>${r.c}g</b><span>carbs</span></div><div><b>${r.f}g</b><span>fat</span></div></div>
-   <div class="mbar" aria-label="Calories from protein ${Math.round(pc/t*100)}%, carbs ${Math.round(cc/t*100)}%, fat ${Math.round(fc/t*100)}%"><i class="P" style="width:${pc/t*100}%"></i><i class="C" style="width:${cc/t*100}%"></i><i class="F" style="width:${fc/t*100}%"></i></div></div>`};
-  $('#v-macros').innerHTML=`<div class="note">Per serving. Meals average <b>${avg('kcal')} kcal</b> and <b>${avg('p')}g protein</b>. Estimates from package labels / USDA values.</div>
-   <div class="key"><span><i class="P"></i>Protein</span><span><i class="C"></i>Carbs</span><span><i class="F"></i>Fat</span><span>(share of calories)</span></div>
-   <article class="mac">${meals.map(row).join('')}</article><h2 style="font-size:20px">Snack</h2><article class="mac">${R.filter(r=>r.snack).map(row).join('')}</article>`;
-}
-function cost(){
-  $('#v-cost').innerHTML=`<div class="big"><div><b>${money(total)}</b><span>this trip</span></div><div><b>${money(R.filter(r=>!r.snack).reduce((a,r)=>a+USE[r.id],0)/nMeals)}</b><span>per meal</span></div><div><b>${money(USE.bread/6)}</b><span>per slice</span></div><div><b>${money(opt)}</b><span>+ flour &amp; whey if out</span></div></div>
-   <article><h2 style="font-size:20px">Per meal</h2><table><thead><tr><th>Recipe</th><th class="n">Batch</th><th class="n">Each</th></tr></thead><tbody>
-   ${R.map(r=>`<tr><td>${esc(r.name)}</td><td class="n">${money(USE[r.id])}</td><td class="n">${money(USE[r.id]/r.makes)}</td></tr>`).join('')}</tbody></table>
-   <p style="color:var(--soft);font-size:14px">"Batch" counts only what the recipe uses; leftovers (yogurt, eggs, parm, butter, chips) carry to next time.</p></article>
-   <article><h2 style="font-size:20px">The receipt</h2><table><tbody>${req.map(s=>`<tr><td>${esc(s[1])}<br><small style="color:var(--soft)">${esc(s[2])}</small></td><td class="n">${money(s[3])}</td></tr>`).join('')}</tbody>
-   <tfoot><tr><td>Total (est.)</td><td class="n">${money(total)}</td></tr><tr><td style="font-weight:500;color:var(--soft)">+ flour & whey if you're out</td><td class="n" style="font-weight:500;color:var(--soft)">${money(opt)}</td></tr></tfoot></table></article>`;
+  $('#v-recipes').innerHTML=`<div class="toc">${PLAN.recipes.map(r=>`<a href="#r-${r.id}">${cover(r)}${esc(r.name)}</a>`).join('')}</div>`
+  +PLAN.recipes.map(r=>{const n=r.nutrition;return `<article id="r-${r.id}">
+    ${cover(r).replace('class="cover"','class="cover hero"')}
+    <div><h2>${esc(r.name)}</h2><p class="meta" style="margin-top:4px">${esc(r.author)} · makes ${r.recipeYield.n} ${esc(r.recipeYield.unit)}${r.snack?' · snack':''}</p></div>
+    <p class="meta">${n.calories} kcal · ${n.proteinContent} g protein · ${n.carbohydrateContent} g carbs · ${n.fatContent} g fat, per ${esc(r.recipeYield.unit.replace(/s$/,''))}</p>
+    ${r.video?`<a class="watch" href="${esc(r.video)}" target="_blank" rel="noopener">Watch the video ↗</a>`:''}
+    ${r.note?`<details><summary class="small">Changes from the original</summary><p class="small soft">${esc(r.note)}</p></details>`:''}
+    <h3>Ingredients</h3><div class="ing">${r.recipeIngredient.map(i=>row(i.id,IMGs(i.img),i.item,i.amount)).join('')}</div>
+    <h3>Method</h3><div class="ol">${r.recipeInstructions.map(s=>row(s.id,'',s.text,'')).join('')}</div></article>`}).join('');
 }
 function cook(){
-  $('#v-cook').innerHTML=`<div class="note">About 2½ hours: two 9×13 dishes + the loaf pan. Tap a step when it's done.</div><div class="cook">${COOK.map((c,i)=>box('c'+i,`<span class="t">${esc(c[0])}</span><span>${esc(c[1])}</span>`)).join('')}</div>`;
+  $('#v-cook').innerHTML=`<div><h2>Mise en place</h2><p class="small soft" style="margin-top:4px">Do all of this before the oven goes on.</p></div>`
+  +PLAN.prep.map(g=>`<div><h3>${esc(g.group)}</h3>${g.items.map(i=>row(i.id,i.img?IMGs(i.img):'',i.text,i.amount)).join('')}</div>`).join('')
+  +`<div><h2>The cook</h2><p class="small soft" style="margin-top:4px">About 2½ hours, two 9×13s and a loaf pan.</p></div>
+   <div>${PLAN.timeline.map(t=>row(t.id,`<span class="time">${esc(t.t)}</span>`,t.text,'')).join('')}</div>`;
 }
-const draw=()=>{shop();recipes();macros();cost();cook()};
-document.addEventListener('change',e=>{const k=e.target.dataset&&e.target.dataset.k;if(!k)return;ck[k]=e.target.checked;save();window.MPSync&&MPSync.set({[k]:e.target.checked});
-  const l=e.target.closest('label.it'); if(l)l.classList.toggle('done',e.target.checked); if(k[0]==='s'&&/^s\d/.test(k))shop();});
-document.addEventListener('click',e=>{const b=e.target.closest('[data-sort]');if(b){sort=b.dataset.sort;shop();}
-  if(e.target.id==='clr'){const o={};S.forEach((s,i)=>{delete ck['s'+i];o['s'+i]=false});save();shop();window.MPSync&&MPSync.set(o);}});
-const VIEWS=['shop','recipes','macros','cost','cook'];
-function route(){const h=location.hash.slice(1); let v=VIEWS.includes(h)?h:(h.startsWith('r-')?'recipes':'shop');
-  VIEWS.forEach(x=>$('#v-'+x).hidden=x!==v); document.querySelectorAll('nav a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+v)&&a.setAttribute('aria-current','page'));
-  if(h.startsWith('r-')){const el=document.getElementById(h);if(el)el.scrollIntoView();} else window.scrollTo(0,0);}
+function macros(){
+  const m=r=>{const n=r.nutrition,p=n.proteinContent*4,c=n.carbohydrateContent*4,f=n.fatContent*9,t=p+c+f;
+    return `<tr><td>${esc(r.name)}<div class="bar" style="margin-top:6px" aria-label="Calories: ${Math.round(p/t*100)}% protein, ${Math.round(c/t*100)}% carbs, ${Math.round(f/t*100)}% fat"><i style="width:${p/t*100}%"></i><i style="width:${c/t*100}%"></i><i style="width:${f/t*100}%"></i></div></td>
+    <td class="n">${n.calories}</td><td class="n"><b style="font-weight:600">${n.proteinContent}</b></td><td class="n">${n.carbohydrateContent}</td><td class="n">${n.fatContent}</td></tr>`};
+  $('#v-macros').innerHTML=`<div class="stat"><div><span class="big">${avg('calories')}</span><span class="small soft">kcal per meal</span></div><div><span class="big">${avg('proteinContent')} g</span><span class="small soft">protein per meal</span></div><div><span class="big">${nMeals}</span><span class="small soft">meals</span></div></div>
+   <table><thead><tr><th>Per serving</th><th class="n">kcal</th><th class="n">P</th><th class="n">C</th><th class="n">F</th></tr></thead><tbody>${PLAN.recipes.map(m).join('')}</tbody></table>
+   <p class="small soft">Bars show where the calories come from: protein, carbs, fat.</p>`;
+}
+function cost(){
+  const per=meals.reduce((a,r)=>a+PLAN.use[r.id],0)/nMeals, b=PLAN.recipes.find(r=>r.snack);
+  $('#v-cost').innerHTML=`<div class="stat"><div><span class="big">$${Math.round(total)}</span><span class="small soft">this trip</span></div><div><span class="big">${money(per)}</span><span class="small soft">per meal</span></div>${b?`<div><span class="big">${money(PLAN.use[b.id]/b.recipeYield.n)}</span><span class="small soft">per slice</span></div>`:''}</div>
+   <table><thead><tr><th>Recipe</th><th class="n">Batch</th><th class="n">Each</th></tr></thead><tbody>${PLAN.recipes.map(r=>`<tr><td>${esc(r.name)}</td><td class="n">${money(PLAN.use[r.id])}</td><td class="n">${money(PLAN.use[r.id]/r.recipeYield.n)}</td></tr>`).join('')}</tbody></table>
+   <p class="small soft">Batch counts only what the recipe uses; leftovers carry to next time. Add ${money(opt)} if you're out of flour and protein powder.</p>
+   <details><summary>The receipt</summary><table><tbody>${buy.map(s=>`<tr><td>${esc(s.label||s.name)}</td><td class="n">${money(s.cost)}</td></tr>`).join('')}<tr><td><b style="font-weight:600">Total</b></td><td class="n"><b style="font-weight:600">${money(total)}</b></td></tr></tbody></table></details>`;
+}
+const draw=()=>{shop();recipes();cook();macros();cost()};
+const sync=o=>window.MPSync&&window.MPSync.set(o);
+document.addEventListener('click',e=>{
+  const h=e.target.closest('[data-k]');
+  if(h){const k=h.dataset.k,v=!ck[k];if(v)ck[k]=true;else delete ck[k];save();sync({[k]:v});
+    document.querySelectorAll(`[data-row="${CSS.escape(k)}"]`).forEach(r=>r.setAttribute('aria-checked',v));h.setAttribute('aria-pressed',v);
+    if(k.startsWith('shop.')){const y=scrollY;shop();scrollTo(0,y);} return;}
+  const m=e.target.closest('[data-more]');
+  if(m){const p=document.getElementById('m-'+m.dataset.more),o=p.hidden;p.hidden=!o;m.setAttribute('aria-expanded',o);m.textContent=o?'⌃':'⌄';return;}
+  if(e.target.id==='clr'){const o={};PLAN.shop.forEach(s=>{if(ck[s.id]){delete ck[s.id];o[s.id]=false}});save();sync(o);shop();}
+});
+const VIEWS=['shop','recipes','cook','macros','cost'];
+function route(){const h=location.hash.slice(1), v=VIEWS.includes(h)?h:(h.startsWith('r-')?'recipes':'shop');
+  VIEWS.forEach(x=>$('#v-'+x).hidden=x!==v);
+  document.querySelectorAll('nav a').forEach(a=>{if(a.getAttribute('href')==='#'+v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+  progress(); if(h.startsWith('r-')){const el=document.getElementById(h);if(el)el.scrollIntoView();} else scrollTo(0,0);}
 addEventListener('hashchange',route);
 draw();route();
-window.MPLocal=()=>ck; window.MPKey=PLAN.id;
+
+/* hooks for the sync script */
+window.MPKey=PLAN.id; window.MPLocal=()=>ck; window.MPMigrate=migrate;
 window.MPApply=remote=>{let ch=false;for(const k in remote){const v=!!remote[k];if(!!ck[k]!==v){ch=true;if(v)ck[k]=true;else delete ck[k];}}
   if(!ch)return;save();const y=scrollY;draw();route();scrollTo(0,y);};
-window.MPSay=t=>{const f=$('#foot');f.textContent=PLAN.priced+' '+t;};
-MPSay('Checkboxes save on this device.');
+const foot=t=>{$('#foot').innerHTML=`<p>${esc(PLAN.priced)} ${esc(t)}</p><p>Ingredient photos: Wikimedia Commons, <a href="credits.html">credits and licences</a>. Recipe covers: the creators' YouTube thumbnails.</p>`;};
+window.MPSay=foot; foot('Checkmarks save on this device.');
 }
 </script>
 <script type="module">
-/* Sync checkmarks across Griffin's devices through Firestore (doc mealprep/<PLAN.id>, project aspen-trip-2026). */
+/* Sync checkmarks across devices through Firestore (doc mealprep/<PLAN.id>, project aspen-trip-2026). */
 const CFG={apiKey:"AIzaSyDzDqs190VhsEhISvWAoRpf308jowhwU98",authDomain:"aspen-trip-2026.firebaseapp.com",projectId:"aspen-trip-2026",
   storageBucket:"aspen-trip-2026.firebasestorage.app",messagingSenderId:"516453676855",appId:"1:516453676855:web:be1f56636ec65a8ef28cb2"};
 const V="https://www.gstatic.com/firebasejs/11.0.2/";
@@ -272,16 +418,25 @@ const say=t=>window.MPSay&&window.MPSay(t);
 try{
   const {initializeApp}=await import(V+"firebase-app.js");
   const {getAuth,signInAnonymously}=await import(V+"firebase-auth.js");
-  const {getFirestore,doc,onSnapshot,setDoc}=await import(V+"firebase-firestore.js");
+  const {getFirestore,doc,onSnapshot,setDoc,updateDoc,deleteField}=await import(V+"firebase-firestore.js");
   const app=initializeApp(CFG,"mealprep");
   await signInAnonymously(getAuth(app));
   const ref=doc(getFirestore(app),"mealprep",window.MPKey);
-  window.MPSync={set:o=>setDoc(ref,{checks:o},{merge:true}).catch(()=>say("Couldn't sync that check (saved on this device)."))};
+  window.MPSync={set:o=>setDoc(ref,{checks:o},{merge:true}).catch(()=>say("Couldn't sync that check; it's saved on this device."))};
   let first=true;
   onSnapshot(ref,snap=>{
     const d=snap.data();
     if(first&&!d){const l=window.MPLocal();if(Object.keys(l).length)setDoc(ref,{checks:l},{merge:true});}
-    else if(d&&d.checks)window.MPApply(d.checks);
+    else if(d&&d.checks){
+      const m=window.MPMigrate(d.checks);
+      if(m.changed){ // move old-style keys to permanent ids, once
+        const up={};for(const k in d.checks)if(!(k in m.map)&&/^(s|c)\d+$|^(taco|bake|pasta|bread)[is]\d+$/.test(k))up['checks.'+k]=deleteField();
+        for(const k in m.map)up['checks.'+k]=true;
+        updateDoc(ref,up).catch(()=>{});
+      }
+      const full={};for(const k in d.checks)if(!/^(s|c)\d+$|^(taco|bake|pasta|bread)[is]\d+$/.test(k))full[k]=d.checks[k];Object.assign(full,m.map);
+      window.MPApply(full);
+    }
     first=false; say("Checkmarks sync across your devices.");
   },()=>say("Sync is offline; checkmarks save on this device only."));
 }catch(e){say("Checkmarks save on this device only.");}
